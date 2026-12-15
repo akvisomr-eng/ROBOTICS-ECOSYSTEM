@@ -85,6 +85,12 @@ Nothing is marked complete without evidence.
 
 - ✅ `@robotics/telemetry-engine`: channels, stats, dropped-sample detection,
   origin tracking, CSV export with provenance columns.
+- ✅ **Photorealistic 3D simulation bench (2026-12-15)**: the R&D Lab's
+  Simulation workspace renders the reference build as an interactive
+  Three.js scene (PBR materials, ACES tone mapping, PCFSoft shadows,
+  RoomEnvironment reflections, orbit + preset views + auto-rotate), with
+  an SVG wireframe fallback when WebGL is unavailable. Fully simulated,
+  labeled as such — no CAD, no physics, no measured data.
 - ✅ `@robotics/simulation-orchestrator` (2026-12-15): 8 engine adapters
   behind one interface (reference/rapier/mujoco/gazebo/webots/drake/
   isaac_sim/physx); task-based selection with traceable score factors;
@@ -100,6 +106,10 @@ Nothing is marked complete without evidence.
 
 - ✅ App shell with distinct identity (`apps/edu-simulator`).
 - ✅ Dashboard, curriculum matrix L0–L8, Parts Lab, Command Lab.
+- ✅ **AI Companion (2026-12-15)**: multi-agent console — mentor / analyst /
+  reviewer / progress — with browser-local profile storage, optional
+  speech output, and a full studio page (`/companion`) in the EDU app; also
+  available as a floating widget in the R&D Lab. Fully deterministic; no LLM.
 - ⏳ LMS: classrooms, assignments, exams, rubrics, portfolios, AI tutor.
 
 ## Phase 7 — Advanced R&D Lab — **In Development**
