@@ -333,3 +333,106 @@ pre {
 .photo-sim-controls button[aria-pressed="true"] { background: #2dd4bf; color: #0b1424; border-color: #2dd4bf; }
 .photo-sim-controls button:hover { border-color: #2dd4bf; color: #2dd4bf; }
 .photo-sim-controls button[aria-pressed="true"]:hover { color: #0b1424; }
+
+/* --- AI Engineering Copilot --- */
+.copilot-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0 1rem;
+}
+.copilot-mode {
+  text-align: left;
+  background: var(--rnd-panel);
+  border: 1px solid var(--rnd-border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  color: var(--rnd-text);
+  min-height: 5.5rem;
+}
+.copilot-mode:hover { border-color: #2dd4bf; }
+.copilot-mode[aria-pressed="true"] {
+  border-color: #2dd4bf;
+  background: #123a36;
+  box-shadow: 0 0 0 1px #2dd4bf inset;
+}
+.copilot-mode-name {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  color: #5eead4;
+  display: block;
+  font-size: 0.85rem;
+}
+.copilot-mode-blurb {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.74rem;
+  color: var(--rnd-muted);
+  line-height: 1.45;
+}
+.copilot-autonomous-tag {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #fca5a5;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.copilot-ask { margin-bottom: 0.75rem; }
+.copilot-textarea {
+  width: 100%;
+  min-height: 72px;
+  background: var(--rnd-panel-2);
+  border: 1px solid var(--rnd-border);
+  border-radius: 8px;
+  color: var(--rnd-text);
+  padding: 0.5rem 0.7rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+  margin-top: 0.4rem;
+}
+.copilot-response-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 1rem 0 0.5rem;
+}
+.copilot-gate { margin-bottom: 0.75rem; }
+.copilot-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.82rem;
+  padding: 0.18rem 0;
+  border-bottom: 1px dashed var(--rnd-border);
+}
+.copilot-check:last-child { border-bottom: none; }
+.copilot-pass { color: #86efac; font-weight: 700; min-width: 3.5rem; }
+.copilot-fail { color: #fca5a5; font-weight: 700; min-width: 3.5rem; }
+.copilot-section { margin-bottom: 0.5rem; }
+.copilot-section h3 { font-size: 0.82rem; margin: 0 0 0.35rem; }
+.copilot-section pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.82rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.copilot-assumptions ul { margin: 0.25rem 0 0; padding-left: 1.2rem; font-size: 0.85rem; }
+
+/* --- Utility classes shared across lab pages --- */
+.assumption-list { font-size: 0.875rem; color: var(--rnd-muted); }
+.rejected {
+  border-left: 4px solid #dc2626;
+  background: #2a0f0f;
+  color: #fecaca;
+  padding: 0.75rem 1rem;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}

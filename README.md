@@ -33,10 +33,14 @@ with query, auth pages, CSS asset all HTTP 200 with correct asset prefixes).
 ## Status (honest)
 
 **Foundation: Tested; first public deployment live.** Core engines have
-automated tests (163 passing), both apps build and are served at the live URL
-above, Supabase schema + RLS verified live. Large parts of the master spec
-(3D builder, simulation runtime, instruments, hardware gateway, AI copilot,
-marketplace) are **not built yet** — see
+automated tests (198 passing), both apps build and are served at the live URL
+above, Supabase schema + RLS verified live. The EDU Simulator ships a
+multi-agent AI Companion (mentor/analyst/reviewer/progress, browser-local,
+bilingual EN/ID) and the R&D Lab ships a photorealistic 3D render of the
+reference build (Three.js, simulated, orbit/presets) plus simulated telemetry
+and fault-diagnosis drill. Large parts of the master spec (3D builder,
+physics simulation runtime, instruments, hardware gateway, marketplace)
+are **not built yet** — see
 [`docs/product/roadmap.md`](docs/product/roadmap.md) and
 [`docs/engineering/quality-gates.md`](docs/engineering/quality-gates.md).
 
@@ -48,6 +52,10 @@ apps/
   advanced-rnd-lab/       R&D product (Next.js 15)
 packages/
   shared-types/           Domain contracts (roles, components, workflows…)
+  ai-companion/           Multi-agent AI companion (mentor/analyst/reviewer/progress)
+  ai-copilot/              8-mode explainable engineering copilot (plan-only autonomy)
+  i18n/                    Bilingual EN + ID dictionary + locale persistence
+  lab-sim/                3D reference-build model, telemetry, fault injection
   robotics-core/          Units, math, domain errors (pure)
   parts-catalog/          Component catalog + provenance + seed data
   component-compatibility/ Traceable compatibility rule engine
@@ -76,7 +84,7 @@ docs/
 
 ```bash
 npm ci
-npm test              # 163 unit tests across 13 packages + auth + edge function
+npm test              # 198 unit tests across 15 packages + auth + edge function
 # (both apps are bilingual EN + Bahasa Indonesia via @robotics/i18n)
 npm run typecheck     # strict TS across packages
 npm run build:apps    # build both product apps (local, no base path)
