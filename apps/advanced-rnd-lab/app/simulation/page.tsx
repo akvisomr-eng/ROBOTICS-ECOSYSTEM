@@ -6,6 +6,7 @@ import {
   pointMassModel,
   pendulumModel,
 } from "@robotics/simulation-orchestrator";
+import { useI18n } from "@robotics/i18n/client";
 import type {
   EngineId,
   SimulationResult,
@@ -25,6 +26,7 @@ const TASK_KINDS: SimulationTaskKind[] = [
 type ModelKey = "point_mass" | "pendulum";
 
 export default function SimulationPage() {
+  const { t } = useI18n();
   const [modelKey, setModelKey] = useState<ModelKey>("pendulum");
   const [taskKind, setTaskKind] = useState<SimulationTaskKind>("kinematics");
   const [preferredEngine, setPreferredEngine] = useState<EngineId | "auto">("auto");
@@ -57,15 +59,11 @@ export default function SimulationPage() {
 
   return (
     <>
-      <h1>Simulation Workspace</h1>
-      <p className="lead">
-        Multi-engine orchestration: the router picks an adapter for the task and shows exactly
-        why. Engines that are not wired in this environment refuse to run — they never
-        fabricate output. Browser execution is soft real-time only; no hard real-time claims.
-      </p>
+      <h1>{t("sim.title")}</h1>
+      <p className="lead">{t("sim.lead")}</p>
 
       <div className="card" style={{ marginTop: "1.25rem" }}>
-        <h3 style={{ marginTop: 0}}>Configure run</h3>
+        <h3 style={{ marginTop: 0 }}>{t("sim.configure")}</h3>
         <form
           className="inline"
           onSubmit={(e) => {
@@ -74,14 +72,14 @@ export default function SimulationPage() {
           }}
         >
           <label>
-            Model{" "}
+            {t("sim.model")}{" "}
             <select value={modelKey} onChange={(e) => setModelKey(e.target.value as ModelKey)}>
-              <option value="pendulum">Simple pendulum (1 DoF)</option>
-              <option value="point_mass">1-D point mass (2 N)</option>
+              <option value="pendulum">{t("sim.pendulum")}</option>
+              <option value="point_mass">{t("sim.pointMass")}</option>
             </select>
           </label>
           <label>
-            Task{" "}
+            {t("sim.task")}{" "}
             <select
               value={taskKind}
               onChange={(e) => setTaskKind(e.target.value as SimulationTaskKind)}
@@ -94,27 +92,27 @@ export default function SimulationPage() {
             </select>
           </label>
           <label>
-            Engine{" "}
+            {t("sim.engine")}{" "}
             <select
               value={preferredEngine}
               onChange={(e) => setPreferredEngine(e.target.value as EngineId | "auto")}
             >
-              <option value="auto">auto (router decides)</option>
+              <option value="auto">{t("sim.auto")}</option>
               {engines.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.id}
-                  {a.availability().status === "unavailable" ? " (unavailable)" : ""}
+                  {a.availability().status === "unavailable" ? t("sim.unavailable") : ""}
                 </option>
               ))}
             </select>
           </label>
           <button type="submit" disabled={running}>
-            {running ? "Running…" : "Run simulation"}
+            {running ? t("sim.running") : t("sim.run")}
           </button>
         </form>
         {error && (
           <div className="rejected" style={{ marginTop: "0.75rem" }}>
-            <strong>Refused:</strong> {error}
+            <strong>{t("sim.refused")}</strong> {error}
           </div>
         )}
       </div>
@@ -123,42 +121,42 @@ export default function SimulationPage() {
         <>
           <div className="card" style={{ marginTop: "1rem" }}>
             <h3 style={{ marginTop: 0 }}>
-              Result — engine <code>{result.result.engine}</code>
+              {t("sim.resultTitle")} <code>{result.result.engine}</code>
             </h3>
             <table>
               <tbody>
                 <tr>
-                  <th>Timing class</th>
+                  <th>{t("sim.thTiming")}</th>
                   <td>
-                    <span className="badge warn">{result.result.timingClass}</span> (no hard
-                    real-time guarantee)
+                    <span className="badge warn">{result.result.timingClass}</span>{" "}
+                    {t("sim.noHardRt")}
                   </td>
                 </tr>
                 <tr>
-                  <th>Signal origin</th>
+                  <th>{t("sim.thOrigin")}</th>
                   <td>
                     <span className="badge">{result.result.origin}</span>
                   </td>
                 </tr>
                 <tr>
-                  <th>Frames / dt</th>
+                  <th>{t("sim.thFrames")}</th>
                   <td>
                     {result.result.frames.length} × {result.result.dt}s ={" "}
-                    {(result.result.frames.length * result.result.dt).toFixed(2)} s simulated
+                    {(result.result.frames.length * result.result.dt).toFixed(2)} {t("sim.simulated")}
                   </td>
                 </tr>
                 <tr>
-                  <th>Wall clock</th>
+                  <th>{t("sim.thWallClock")}</th>
                   <td>{result.result.wallClockMs.toFixed(1)} ms</td>
                 </tr>
                 <tr>
-                  <th>Final state</th>
+                  <th>{t("sim.thFinalState")}</th>
                   <td>
                     {result.result.frames.length > 0
                       ? result.result.frames[result.result.frames.length - 1].state
                           .map((v, i) => `${v.toFixed(4)}`)
                           .join(", ")
-                      : "(empty)"}
+                      : t("sim.empty")}
                   </td>
                 </tr>
               </tbody>
@@ -171,14 +169,14 @@ export default function SimulationPage() {
           </div>
 
           <div className="card" style={{ marginTop: "1rem" }}>
-            <h3 style={{ marginTop: 0 }}>Engine selection trace</h3>
+            <h3 style={{ marginTop: 0 }}>{t("sim.traceTitle")}</h3>
             <table>
               <thead>
                 <tr>
                   <th>#</th>
                   <th>Engine</th>
-                  <th>Score</th>
-                  <th>Why</th>
+                  <th>{t("sim.thScore")}</th>
+                  <th>{t("sim.thWhy")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,14 +197,14 @@ export default function SimulationPage() {
       )}
 
       <div className="card" style={{ marginTop: "1rem" }}>
-        <h3 style={{ marginTop: 0 }}>Registered adapters</h3>
+        <h3 style={{ marginTop: 0 }}>{t("sim.adaptersTitle")}</h3>
         <table>
           <thead>
             <tr>
               <th>Engine</th>
-              <th>Status</th>
-              <th>Timing</th>
-              <th>Description</th>
+              <th>{t("sim.thStatus")}</th>
+              <th>{t("sim.thTimingCol")}</th>
+              <th>{t("sim.thDescription")}</th>
             </tr>
           </thead>
           <tbody>
@@ -219,9 +217,9 @@ export default function SimulationPage() {
                   </td>
                   <td>
                     {avail.status === "available" ? (
-                      <span className="badge ok">available</span>
+                      <span className="badge ok">{t("sim.available")}</span>
                     ) : (
-                      <span className="badge mute">unavailable</span>
+                      <span className="badge mute">{t("sim.unavailableStatus")}</span>
                     )}
                   </td>
                   <td>

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { evaluateCompatibility } from "@robotics/component-compatibility";
 import { buildSeedCatalog } from "@robotics/parts-catalog";
 import type { CompatibilityStatus } from "@robotics/shared-types";
+import { useI18n } from "@robotics/i18n/client";
 
 const STATUS_CLASS: Record<CompatibilityStatus, string> = {
   compatible: "ok",
@@ -21,6 +22,7 @@ const DEFAULT_SELECTION = [
 ];
 
 function CompatibilityContent() {
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const raw = searchParams.getAll("parts");
   const catalog = buildSeedCatalog();
@@ -40,11 +42,8 @@ function CompatibilityContent() {
 
   return (
     <>
-      <h1>Compatibility Engine</h1>
-      <p className="lead">
-        Select components and run the rule set. Every finding shows the rule id, the exact inputs
-        used, an explanation and a remediation — verdicts are traceable, never black-box.
-      </p>
+      <h1>{t("compat.title")}</h1>
+      <p className="lead">{t("compat.lead")}</p>
 
       <form className="inline" method="GET">
         {all.map((c) => (
@@ -61,7 +60,7 @@ function CompatibilityContent() {
             {c.metadata.manufacturerPartNumber}
           </label>
         ))}
-        <button type="submit">Run checks</button>
+        <button type="submit">{t("compat.run")}</button>
       </form>
 
       <div className="card">
@@ -69,17 +68,18 @@ function CompatibilityContent() {
           {report.overallStatus.replace(/_/g, " ")}
         </span>
         <h3>
-          {report.subject || "—"} <span className="muted">· generated {report.generatedAt}</span>
+          {report.subject || "—"}{" "}
+          <span className="muted">{t("compat.generated", { at: report.generatedAt })}</span>
         </h3>
 
         <table>
           <thead>
             <tr>
-              <th style={{ width: "14%" }}>Rule</th>
-              <th style={{ width: "14%" }}>Status</th>
-              <th>Explanation</th>
-              <th>Recommendation</th>
-              <th style={{ width: "24%" }}>Inputs used</th>
+              <th style={{ width: "14%" }}>{t("compat.thRule")}</th>
+              <th style={{ width: "14%" }}>{t("compat.thStatus")}</th>
+              <th>{t("compat.thExplanation")}</th>
+              <th>{t("compat.thRecommendation")}</th>
+              <th style={{ width: "24%" }}>{t("compat.thInputs")}</th>
             </tr>
           </thead>
           <tbody>
@@ -109,9 +109,14 @@ function CompatibilityContent() {
   );
 }
 
+function CompatibilityLoading() {
+  const { t } = useI18n();
+  return <p className="lead">{t("compat.loading")}</p>;
+}
+
 export default function CompatibilityPage() {
   return (
-    <Suspense fallback={<p className="lead">Loading compatibility engine…</p>}>
+    <Suspense fallback={<CompatibilityLoading />}>
       <CompatibilityContent />
     </Suspense>
   );

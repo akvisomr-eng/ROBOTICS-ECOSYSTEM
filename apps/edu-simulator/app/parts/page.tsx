@@ -4,17 +4,18 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { buildSeedCatalog } from "@robotics/parts-catalog";
 import { PART_CATEGORIES, type PartCategory, type ProvenanceStatus } from "@robotics/shared-types";
-
-const PROVENANCE_LABEL: Record<ProvenanceStatus, string> = {
-  verified: "verified",
-  manufacturer_supplied: "manufacturer",
-  distributor_supplied: "distributor",
-  community_contributed: "community",
-  estimated: "estimated",
-  unknown: "unknown",
-};
+import { useI18n } from "@robotics/i18n/client";
 
 function PartsContent() {
+  const { t } = useI18n();
+  const PROVENANCE_LABEL: Record<ProvenanceStatus, string> = {
+    verified: t("prov.verified"),
+    manufacturer_supplied: t("prov.manufacturer_supplied"),
+    distributor_supplied: t("prov.distributor_supplied"),
+    community_contributed: t("prov.community_contributed"),
+    estimated: t("prov.estimated"),
+    unknown: t("prov.unknown"),
+  };
   const searchParams = useSearchParams();
   const q = searchParams.get("q") ?? "";
   const category = searchParams.get("category") ?? "";
@@ -27,43 +28,40 @@ function PartsContent() {
 
   return (
     <>
-      <h1>Parts Lab</h1>
-      <p className="lead">
-        Search the component catalog. Every technical block carries a provenance label — estimated
-        data is never shown as verified.
-      </p>
+      <h1>{t("parts.title")}</h1>
+      <p className="lead">{t("parts.lead")}</p>
 
       <form className="inline" method="GET">
         <input
           type="text"
           name="q"
-          placeholder="Search: esp32, stepper, bearing…"
+          placeholder={t("parts.placeholder")}
           defaultValue={q}
         />
         <select name="category" defaultValue={category}>
-          <option value="">All categories</option>
+          <option value="">{t("parts.allCats")}</option>
           {PART_CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {c.replace(/_/g, " ")}
             </option>
           ))}
         </select>
-        <button type="submit">Search</button>
+        <button type="submit">{t("parts.submit")}</button>
       </form>
 
       <p className="lead" style={{ fontSize: "0.85rem" }}>
-        {results.length} result(s) of {catalog.size()} components.
+        {t("parts.count", { n: results.length, m: catalog.size() })}
       </p>
 
       <table>
         <thead>
           <tr>
-            <th>Component</th>
-            <th>Manufacturer</th>
-            <th>Part number</th>
-            <th>Category</th>
-            <th>Key specs</th>
-            <th>Provenance (E / M / A)</th>
+            <th>{t("parts.thComponent")}</th>
+            <th>{t("parts.thManufacturer")}</th>
+            <th>{t("parts.thPartNumber")}</th>
+            <th>{t("parts.thCategory")}</th>
+            <th>{t("parts.thSpecs")}</th>
+            <th>{t("parts.thProvenance")}</th>
           </tr>
         </thead>
         <tbody>
@@ -121,9 +119,14 @@ function PartsContent() {
   );
 }
 
+function LoadingText() {
+  const { t } = useI18n();
+  return <p className="lead">{t("parts.loading")}</p>;
+}
+
 export default function PartsLabPage() {
   return (
-    <Suspense fallback={<p className="lead">Loading catalog…</p>}>
+    <Suspense fallback={<LoadingText />}>
       <PartsContent />
     </Suspense>
   );

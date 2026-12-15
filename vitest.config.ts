@@ -18,6 +18,8 @@ export default defineConfig({
       "@robotics/entitlements": r("packages/entitlements/src/index.ts"),
       "@robotics/simulation-orchestrator": r("packages/simulation-orchestrator/src/index.ts"),
       "@robotics/ai-copilot": r("packages/ai-copilot/src/index.ts"),
+      "@robotics/i18n/client": r("packages/i18n/src/client.tsx"),
+      "@robotics/i18n": r("packages/i18n/src/index.ts"),
     },
   },
   test: {

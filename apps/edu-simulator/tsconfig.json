@@ -43,6 +43,12 @@
       ],
       "@robotics/auth": [
         "../../packages/auth/src/index.tsx"
+      ],
+      "@robotics/i18n": [
+        "../../packages/i18n/src/index.ts"
+      ],
+      "@robotics/i18n/client": [
+        "../../packages/i18n/src/client.tsx"
       ]
     }
   },
