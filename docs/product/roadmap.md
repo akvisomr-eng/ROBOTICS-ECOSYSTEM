@@ -19,7 +19,16 @@ Nothing is marked complete without evidence.
 - ✅ RLS enabled on all 7 tables; 22 policies verified live; anon access
   probe returned 0 rows and denied inserts (see `supabase/tests/`).
 - ✅ Audit log append-only (no update/delete policies).
-- ⏳ Supabase Auth integration in the apps (sign-in UI) — next.
+- ✅ Supabase Auth integrated (`@robotics/auth`): email/password sign-up and
+  sign-in, session persistence, base-path-aware header + auth pages in both
+  apps; auth config re-pointed to the live origin (site_url + callback
+  allow-list). Sign-ups use auto-confirm until an SMTP provider is
+  configured (open follow-up, Phase 2).
+- ✅ **Live deployment (2026-12-15)**: Edge Function `site` serves the static
+  export at <https://hbzxcassmvuymkhihmgp.supabase.co/functions/v1/site/> —
+  verified via live fetches (portal, EDU parts `?q=`, R&D compatibility `?a=&b=`,
+  auth pages, CSS asset). GitHub Pages stays as a manual fallback (the
+  connected GitHub token cannot enable Pages: 403).
 - ⏳ Entitlements/tiers enforcement middleware — next.
 
 ## Phase 2 — Global Parts Universe — **In Development**
