@@ -1,3 +1,7 @@
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { evaluateCompatibility } from "@robotics/component-compatibility";
 import { buildSeedCatalog } from "@robotics/parts-catalog";
 import type { CompatibilityStatus } from "@robotics/shared-types";
@@ -16,20 +20,21 @@ const DEFAULT_SELECTION = [
   "rc:comp:nema17-42bygh",
 ];
 
-export default async function CompatibilityPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ parts?: string[] | string }>;
-}) {
-  const params = await searchParams;
+function CompatibilityContent() {
+  const searchParams = useSearchParams();
+  const raw = searchParams.getAll("parts");
   const catalog = buildSeedCatalog();
   const all = catalog.search({});
 
-  const raw = params.parts ?? DEFAULT_SELECTION;
-  const selectedIds = (Array.isArray(raw) ? raw : [raw]).filter((id) => catalog.get(id));
+  const selectedIds = (raw.length > 0 ? raw : DEFAULT_SELECTION).filter((id) =>
+    catalog.get(id),
+  );
 
   const report = evaluateCompatibility({
-    subject: selectedIds.map((id) => catalog.require(id).metadata.manufacturerPartNumber).join(" + ") || "empty selection",
+    subject:
+      selectedIds
+        .map((id) => catalog.require(id).metadata.manufacturerPartNumber)
+        .join(" + ") || "empty selection",
     components: selectedIds.map((id) => catalog.require(id)),
   });
 
@@ -43,7 +48,10 @@ export default async function CompatibilityPage({
 
       <form className="inline" method="GET">
         {all.map((c) => (
-          <label key={c.id} style={{ display: "flex", gap: "0.35rem", alignItems: "center", fontSize: "0.85rem" }}>
+          <label
+            key={c.id}
+            style={{ display: "flex", gap: "0.35rem", alignItems: "center", fontSize: "0.85rem" }}
+          >
             <input
               type="checkbox"
               name="parts"
@@ -98,5 +106,13 @@ export default async function CompatibilityPage({
         </table>
       </div>
     </>
+  );
+}
+
+export default function CompatibilityPage() {
+  return (
+    <Suspense fallback={<p className="lead">Loading compatibility engine…</p>}>
+      <CompatibilityContent />
+    </Suspense>
   );
 }

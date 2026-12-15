@@ -14,10 +14,11 @@ export default defineConfig({
       "@robotics/command-library": r("packages/command-library/src/index.ts"),
       "@robotics/telemetry-engine": r("packages/telemetry-engine/src/index.ts"),
       "@robotics/safety-engine": r("packages/safety-engine/src/index.ts"),
+      "@robotics/auth": r("packages/auth/src/index.tsx"),
     },
   },
   test: {
-    include: ["packages/*/tests/**/*.test.ts"],
+    include: ["packages/*/tests/**/*.test.ts", "supabase/functions/**/*.test.ts"],
     environment: "node",
   },
 });

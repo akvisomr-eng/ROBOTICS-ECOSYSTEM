@@ -1,0 +1,71 @@
+name: Deploy to GitHub Pages
+
+# NOTE: GitHub Pages activation for this repo currently fails with
+# "Resource not accessible by integration" (the connected GH_TOKEN lacks
+# the pages scope). Live deployment instead runs on the Supabase Edge
+# Function `site` — see README "Live deployment". This workflow remains
+# the Pages fallback: enable Pages in repo settings (Source: GitHub
+# Actions), then trigger it manually or re-add the push trigger.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Public client identifiers — safe to inline (they ship in the
+      # browser bundle of every published build anyway).
+      NEXT_PUBLIC_SUPABASE_URL: https://hbzxcassmvuymkhihmgp.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhienhjYXNzbXZ1eW1raGlobWdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjQ4ODYsImV4cCI6MjExMjY0MDg4Nn0.pYUgGltmYDflHNhqhtOoNTFMs8LBdwMVG0HDQJaREL8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build EDU Simulator (subpath /edu/)
+        run: npm run build -w @robotics/app-edu-simulator
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ROBOTICS-ECOSYSTEM/edu
+
+      - name: Build Advanced R&D Lab (subpath /lab/)
+        run: npm run build -w @robotics/app-advanced-rnd-lab
+        env:
+          NEXT_PUBLIC_BASE_PATH: /ROBOTICS-ECOSYSTEM/lab
+
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir -p site/edu site/lab
+          cp -r apps/edu-simulator/out/. site/edu/
+          cp -r apps/advanced-rnd-lab/out/. site/lab/
+          cp apps/ecosystem-portal/index.html site/index.html
+          test -f site/index.html
+          test -f site/edu/index.html
+          test -f site/lab/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

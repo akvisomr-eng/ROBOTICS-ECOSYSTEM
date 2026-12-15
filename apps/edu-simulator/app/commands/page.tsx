@@ -1,3 +1,7 @@
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   compileNaturalLanguage,
   listTemplates,
@@ -7,13 +11,9 @@ import { RoboticsError } from "@robotics/robotics-core";
 
 registerBuiltinTemplates();
 
-export default async function CommandLabPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cmd?: string }>;
-}) {
-  const params = await searchParams;
-  const cmd = params.cmd?.trim() ?? "";
+function CommandContent() {
+  const searchParams = useSearchParams();
+  const cmd = searchParams.get("cmd")?.trim() ?? "";
 
   let result:
     | { kind: "compiled"; wf: ReturnType<typeof compileNaturalLanguage> }
@@ -61,38 +61,34 @@ export default async function CommandLabPage({
       )}
 
       {result?.kind === "compiled" && (
-        <>
-          <div className="card" style={{ marginTop: "1rem" }}>
-            <span className={"badge " + (result.wf.approved ? "ok" : "warn")}>
-              {result.wf.approved ? "approved for review" : "rejected by safety gate"}
-            </span>
-            <h3>
-              {result.wf.templateId
-                ? `Template: ${result.wf.templateId}`
-                : "No template — safety refusal"}
-            </h3>
-            <div className="assumption-list">
-              <strong>Assumptions:</strong>
-              <ul>
-                {(result.wf.assumptions.length ? result.wf.assumptions : ["none"]).map((a) => (
-                  <li key={a}>{a}</li>
-                ))}
-              </ul>
-            </div>
-            {result.wf.steps.length > 0 && (
-              <pre>{JSON.stringify(result.wf.steps, null, 2)}</pre>
-            )}
-            {result.wf.rejectedSteps.map((r) => (
-              <div className="rejected" key={r.step.id}>
-                <strong>Rejected step:</strong> {r.reason}
-              </div>
-            ))}
-            <p style={{ fontSize: "0.8rem", color: "#64748b", marginBottom: 0 }}>
-              Generated actions are shown for review. Execution always passes the safety constraint
-              check and an approval step.
-            </p>
+        <div className="card" style={{ marginTop: "1rem" }}>
+          <span className={"badge " + (result.wf.approved ? "ok" : "warn")}>
+            {result.wf.approved ? "approved for review" : "rejected by safety gate"}
+          </span>
+          <h3>
+            {result.wf.templateId
+              ? `Template: ${result.wf.templateId}`
+              : "No template — safety refusal"}
+          </h3>
+          <div className="assumption-list">
+            <strong>Assumptions:</strong>
+            <ul>
+              {(result.wf.assumptions.length ? result.wf.assumptions : ["none"]).map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
           </div>
-        </>
+          {result.wf.steps.length > 0 && <pre>{JSON.stringify(result.wf.steps, null, 2)}</pre>}
+          {result.wf.rejectedSteps.map((r) => (
+            <div className="rejected" key={r.step.id}>
+              <strong>Rejected step:</strong> {r.reason}
+            </div>
+          ))}
+          <p style={{ fontSize: "0.8rem", color: "#64748b", marginBottom: 0 }}>
+            Generated actions are shown for review. Execution always passes the safety constraint
+            check and an approval step.
+          </p>
+        </div>
       )}
 
       <h2 style={{ marginTop: "2rem", fontSize: "1.15rem" }}>Published templates</h2>
@@ -127,5 +123,13 @@ export default async function CommandLabPage({
         </tbody>
       </table>
     </>
+  );
+}
+
+export default function CommandLabPage() {
+  return (
+    <Suspense fallback={<p className="lead">Loading command lab…</p>}>
+      <CommandContent />
+    </Suspense>
   );
 }

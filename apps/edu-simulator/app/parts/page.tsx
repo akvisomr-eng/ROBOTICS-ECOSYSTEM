@@ -1,3 +1,7 @@
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { buildSeedCatalog } from "@robotics/parts-catalog";
 import { PART_CATEGORIES, type PartCategory, type ProvenanceStatus } from "@robotics/shared-types";
 
@@ -10,16 +14,15 @@ const PROVENANCE_LABEL: Record<ProvenanceStatus, string> = {
   unknown: "unknown",
 };
 
-export default async function PartsLabPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; category?: string }>;
-}) {
-  const params = await searchParams;
+function PartsContent() {
+  const searchParams = useSearchParams();
+  const q = searchParams.get("q") ?? "";
+  const category = searchParams.get("category") ?? "";
+
   const catalog = buildSeedCatalog();
   const results = catalog.search({
-    text: params.q,
-    category: params.category ? (params.category as PartCategory) : undefined,
+    text: q || undefined,
+    category: category ? (category as PartCategory) : undefined,
   });
 
   return (
@@ -35,9 +38,9 @@ export default async function PartsLabPage({
           type="text"
           name="q"
           placeholder="Search: esp32, stepper, bearing…"
-          defaultValue={params.q ?? ""}
+          defaultValue={q}
         />
-        <select name="category" defaultValue={params.category ?? ""}>
+        <select name="category" defaultValue={category}>
           <option value="">All categories</option>
           {PART_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -115,5 +118,13 @@ export default async function PartsLabPage({
         </tbody>
       </table>
     </>
+  );
+}
+
+export default function PartsLabPage() {
+  return (
+    <Suspense fallback={<p className="lead">Loading catalog…</p>}>
+      <PartsContent />
+    </Suspense>
   );
 }

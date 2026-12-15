@@ -2,7 +2,7 @@
   "name": "robotics-ecosystem",
   "version": "0.1.0",
   "private": true,
-  "description": "ROBOTICS ECOSYSTEM — global robotics engineering, physical AI & research platform",
+  "description": "ROBOTICS ECOSYSTEM \u2014 global robotics engineering, physical AI & research platform",
   "license": "UNLICENSED",
   "workspaces": [
     "packages/*",
@@ -12,11 +12,14 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:apps": "npm run build --workspaces --if-present"
+    "build:apps": "npm run build --workspaces --if-present",
+    "build:site": "node scripts/build-site.mjs"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "@types/react": "^19.0.8",
+    "@types/node": "^22.10.5"
   },
   "engines": {
     "node": ">=20"
