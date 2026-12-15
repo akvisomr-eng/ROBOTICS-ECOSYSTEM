@@ -10,6 +10,7 @@ const NAV = [
   { href: "/curriculum", key: "nav.curriculum" },
   { href: "/parts", key: "nav.parts" },
   { href: "/commands", key: "nav.commands" },
+  { href: "/companion", key: "nav.companion" },
 ] as const;
 
 export function LocaleSwitcher({ accent = "#ffffff" }: { accent?: string }) {

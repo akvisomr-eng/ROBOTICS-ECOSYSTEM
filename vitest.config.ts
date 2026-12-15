@@ -19,6 +19,8 @@ export default defineConfig({
       "@robotics/simulation-orchestrator": r("packages/simulation-orchestrator/src/index.ts"),
       "@robotics/ai-copilot": r("packages/ai-copilot/src/index.ts"),
       "@robotics/i18n/client": r("packages/i18n/src/client.tsx"),
+      "@robotics/ai-companion": r("packages/ai-companion/src/index.ts"),
+      "@robotics/lab-sim": r("packages/lab-sim/src/index.ts"),
       "@robotics/i18n": r("packages/i18n/src/index.ts"),
     },
   },

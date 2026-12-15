@@ -8,6 +8,7 @@
     "start": "npx serve out -l 3001"
   },
   "dependencies": {
+    "@robotics/ai-companion": "*",
     "@robotics/auth": "*",
     "@robotics/command-library": "*",
     "@robotics/component-compatibility": "*",

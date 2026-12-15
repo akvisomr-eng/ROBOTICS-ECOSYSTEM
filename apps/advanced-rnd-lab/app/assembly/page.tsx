@@ -2,50 +2,13 @@
 
 import { validateAssembly, generateBom, bomToCsv } from "@robotics/robot-builder";
 import { buildSeedCatalog } from "@robotics/parts-catalog";
-import type { Assembly } from "@robotics/shared-types";
+import { referenceAssembly } from "../../lib/reference-assembly";
 import { useI18n } from "@robotics/i18n/client";
-
-/**
- * Reference assembly used by the demo page. In the full product this comes
- * from the Robot Builder studio; here it is a concrete, validatable model.
- */
-function demoAssembly(): Assembly {
-  return {
-    id: "asm_demo_amr_base",
-    name: "AMR Test Base (demo)",
-    robotType: "wheeled_amr",
-    revision: 3,
-    components: [
-      { instanceId: "mcu-1", componentId: "rc:comp:esp32-wroom-32", positionMm: { x: 0, y: 0, z: 12 }, rotationDeg: { roll: 0, pitch: 0, yaw: 0 } },
-      { instanceId: "sbc-1", componentId: "rc:comp:raspberry-pi-5", positionMm: { x: 0, y: -30, z: 18 }, rotationDeg: { roll: 0, pitch: 0, yaw: 0 } },
-      { instanceId: "drv-1", componentId: "rc:comp:tb6612fng-driver", positionMm: { x: 35, y: 0, z: 12 }, rotationDeg: { roll: 0, pitch: 0, yaw: 0 } },
-      { instanceId: "bat-1", componentId: "rc:comp:lipo-3s-5200", positionMm: { x: 0, y: 45, z: 8 }, rotationDeg: { roll: 0, pitch: 0, yaw: 0 } },
-      { instanceId: "motor-1", componentId: "rc:comp:nema17-42bygh", positionMm: { x: 70, y: 25, z: 15 }, rotationDeg: { roll: 0, pitch: 0, yaw: 90 } },
-      { instanceId: "motor-2", componentId: "rc:comp:nema17-42bygh", positionMm: { x: 70, y: -25, z: 15 }, rotationDeg: { roll: 0, pitch: 0, yaw: 90 } },
-      { instanceId: "tof-1", componentId: "rc:comp:vl53l0x-tof", positionMm: { x: 95, y: 0, z: 14 }, rotationDeg: { roll: 0, pitch: 0, yaw: 0 } },
-      { instanceId: "imu-1", componentId: "rc:comp:mpu6050-imu", positionMm: { x: 10, y: 0, z: 20 }, rotationDeg: { roll: 0, pitch: 0, yaw: 0 } },
-    ],
-    joints: [
-      { id: "j-chassis-mcu", kind: "rigid", parentInstanceId: "mcu-1", childInstanceId: "sbc-1" },
-      { id: "j-chassis-drv", kind: "rigid", parentInstanceId: "mcu-1", childInstanceId: "drv-1" },
-      { id: "j-chassis-bat", kind: "rigid", parentInstanceId: "mcu-1", childInstanceId: "bat-1" },
-      { id: "j-drv-m1", kind: "continuous", parentInstanceId: "drv-1", childInstanceId: "motor-1", axis: { x: 0, y: 0, z: 1 } },
-      { id: "j-drv-m2", kind: "continuous", parentInstanceId: "drv-1", childInstanceId: "motor-2", axis: { x: 0, y: 0, z: 1 } },
-      { id: "j-chassis-tof", kind: "rigid", parentInstanceId: "mcu-1", childInstanceId: "tof-1" },
-      { id: "j-chassis-imu", kind: "rigid", parentInstanceId: "mcu-1", childInstanceId: "imu-1" },
-    ],
-    nets: [
-      { id: "net-power", name: "POWER_11V1", memberInstanceIds: ["bat-1", "drv-1", "sbc-1"], nominalVoltageV: 11.1 },
-      { id: "net-i2c", name: "I2C_BUS", memberInstanceIds: ["mcu-1", "tof-1", "imu-1"], nominalVoltageV: 3.3 },
-      { id: "net-pwm", name: "PWM_MOTORS", memberInstanceIds: ["mcu-1", "drv-1"], nominalVoltageV: 3.3 },
-    ],
-  };
-}
 
 export default function AssemblyPage() {
   const { t } = useI18n();
   const catalog = buildSeedCatalog();
-  const assembly = demoAssembly();
+  const assembly = referenceAssembly();
   const validation = validateAssembly(assembly, catalog);
   const bom = generateBom(assembly, catalog);
   const csv = bomToCsv(bom);
