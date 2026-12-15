@@ -85,6 +85,11 @@ h1 {
   margin: 0 0 0.4rem;
 }
 
+.muted {
+  color: var(--edu-muted);
+  font-size: 0.85rem;
+}
+
 .lead {
   color: var(--edu-muted);
   margin-top: 0;
