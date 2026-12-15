@@ -8,17 +8,18 @@
     "start": "npx serve out -l 3002"
   },
   "dependencies": {
+    "@robotics/ai-copilot": "*",
+    "@robotics/auth": "*",
+    "@robotics/command-library": "*",
+    "@robotics/component-compatibility": "*",
+    "@robotics/parts-catalog": "*",
+    "@robotics/robot-builder": "*",
+    "@robotics/robotics-core": "*",
+    "@robotics/shared-types": "*",
+    "@robotics/simulation-orchestrator": "*",
     "next": "^15.1.6",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@robotics/shared-types": "*",
-    "@robotics/parts-catalog": "*",
-    "@robotics/component-compatibility": "*",
-    "@robotics/robot-builder": "*",
-    "@robotics/command-library": "*",
-    "@robotics/robotics-core": "*",
-    "@robotics/simulation-orchestrator": "*",
-    "@robotics/auth": "*"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.8",

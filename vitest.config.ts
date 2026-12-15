@@ -17,6 +17,7 @@ export default defineConfig({
       "@robotics/auth": r("packages/auth/src/index.tsx"),
       "@robotics/entitlements": r("packages/entitlements/src/index.ts"),
       "@robotics/simulation-orchestrator": r("packages/simulation-orchestrator/src/index.ts"),
+      "@robotics/ai-copilot": r("packages/ai-copilot/src/index.ts"),
     },
   },
   test: {

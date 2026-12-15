@@ -33,7 +33,7 @@ with query, auth pages, CSS asset all HTTP 200 with correct asset prefixes).
 ## Status (honest)
 
 **Foundation: Tested; first public deployment live.** Core engines have
-automated tests (127 passing), both apps build and are served at the live URL
+automated tests (153 passing), both apps build and are served at the live URL
 above, Supabase schema + RLS verified live. Large parts of the master spec
 (3D builder, simulation runtime, instruments, hardware gateway, AI copilot,
 marketplace) are **not built yet** — see
@@ -76,7 +76,7 @@ docs/
 
 ```bash
 npm ci
-npm test              # 127 unit tests across 9 packages + auth + edge function
+npm test              # 153 unit tests across 11 packages + auth + edge function
 npm run typecheck     # strict TS across packages
 npm run build:apps    # build both product apps (local, no base path)
 npm run build:site    # build + assemble deploy/site (live payload)
