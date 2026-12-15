@@ -1,0 +1,23 @@
+import { defineConfig } from "vitest/config";
+import path from "node:path";
+
+const r = (p: string) => path.resolve(__dirname, p);
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@robotics/shared-types": r("packages/shared-types/src/index.ts"),
+      "@robotics/robotics-core": r("packages/robotics-core/src/index.ts"),
+      "@robotics/parts-catalog": r("packages/parts-catalog/src/index.ts"),
+      "@robotics/component-compatibility": r("packages/component-compatibility/src/index.ts"),
+      "@robotics/robot-builder": r("packages/robot-builder/src/index.ts"),
+      "@robotics/command-library": r("packages/command-library/src/index.ts"),
+      "@robotics/telemetry-engine": r("packages/telemetry-engine/src/index.ts"),
+      "@robotics/safety-engine": r("packages/safety-engine/src/index.ts"),
+    },
+  },
+  test: {
+    include: ["packages/*/tests/**/*.test.ts"],
+    environment: "node",
+  },
+});
