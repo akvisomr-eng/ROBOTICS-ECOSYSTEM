@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": false,
     "skipLibCheck": true,
     "strict": true,
@@ -13,16 +17,42 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "plugins": [{ "name": "next" }],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
     "paths": {
-      "@robotics/shared-types": ["../../packages/shared-types/src/index.ts"],
-      "@robotics/robotics-core": ["../../packages/robotics-core/src/index.ts"],
-      "@robotics/parts-catalog": ["../../packages/parts-catalog/src/index.ts"],
-      "@robotics/component-compatibility": ["../../packages/component-compatibility/src/index.ts"],
-      "@robotics/robot-builder": ["../../packages/robot-builder/src/index.ts"],
-      "@robotics/command-library": ["../../packages/command-library/src/index.ts"]
+      "@robotics/shared-types": [
+        "../../packages/shared-types/src/index.ts"
+      ],
+      "@robotics/robotics-core": [
+        "../../packages/robotics-core/src/index.ts"
+      ],
+      "@robotics/parts-catalog": [
+        "../../packages/parts-catalog/src/index.ts"
+      ],
+      "@robotics/component-compatibility": [
+        "../../packages/component-compatibility/src/index.ts"
+      ],
+      "@robotics/robot-builder": [
+        "../../packages/robot-builder/src/index.ts"
+      ],
+      "@robotics/command-library": [
+        "../../packages/command-library/src/index.ts"
+      ],
+      "@robotics/auth": [
+        "../../packages/auth/src/index.tsx"
+      ]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

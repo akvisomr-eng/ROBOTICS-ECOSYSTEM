@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  output: "export",
+  trailingSlash: true,
+  basePath,
   transpilePackages: [
     "@robotics/shared-types",
     "@robotics/robotics-core",
@@ -9,6 +14,7 @@ const nextConfig: NextConfig = {
     "@robotics/component-compatibility",
     "@robotics/robot-builder",
     "@robotics/command-library",
+    "@robotics/auth",
   ],
 };
 

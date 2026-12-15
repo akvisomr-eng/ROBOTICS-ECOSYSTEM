@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeaderAuth } from "@robotics/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,13 +30,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="brand-sub">Learn · Build · Experiment</div>
             </div>
           </div>
-          <nav>
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href}>
-                {n.label}
-              </Link>
-            ))}
-          </nav>
+          <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
+            <nav>
+              {NAV.map((n) => (
+                <Link key={n.href} href={n.href}>
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+            <HeaderAuth accent="#ffffff" />
+          </div>
         </header>
         <main className="edu-main">{children}</main>
         <footer className="edu-footer">

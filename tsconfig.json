@@ -1,10 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
+    "jsx": "react-jsx",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
@@ -20,9 +21,16 @@
       "@robotics/robot-builder": ["packages/robot-builder/src/index.ts"],
       "@robotics/command-library": ["packages/command-library/src/index.ts"],
       "@robotics/telemetry-engine": ["packages/telemetry-engine/src/index.ts"],
-      "@robotics/safety-engine": ["packages/safety-engine/src/index.ts"]
+      "@robotics/safety-engine": ["packages/safety-engine/src/index.ts"],
+      "@robotics/auth": ["packages/auth/src/index.tsx"]
     }
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts"],
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/*/tests/**/*.ts",
+    "supabase/functions/site/index.ts",
+    "supabase/functions/site/site.test.ts"
+  ],
   "exclude": ["node_modules", "**/dist/**", "apps/**"]
 }
