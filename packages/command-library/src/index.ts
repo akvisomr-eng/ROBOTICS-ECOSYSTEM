@@ -242,22 +242,22 @@ interface Intent {
 
 const INTENTS: Intent[] = [
   {
-    keywords: ["move forward", "go forward", "drive forward"],
+    keywords: ["move forward", "go forward", "drive forward", "maju", "dorong maju", "bergerak maju"],
     templateId: "wf:move_forward",
     assumptions: ["Distance defaults to 1 m if unspecified.", "Velocity capped at 30 %."],
   },
   {
-    keywords: ["rotate", "turn left", "turn right"],
+    keywords: ["rotate", "turn left", "turn right", "putar", "belok", "putar kiri", "putar kanan"],
     templateId: "wf:rotate_robot",
     assumptions: ["Angle defaults to 90 deg.", "Rotation speed limited to 40 %."],
   },
   {
-    keywords: ["read sensor", "sensor reading", "measure distance"],
+    keywords: ["read sensor", "sensor reading", "measure distance", "baca sensor", "ukur jarak", "ukur jarak sensor"],
     templateId: "wf:read_sensor",
     assumptions: ["First range channel is read."],
   },
   {
-    keywords: ["avoid obstacle", "stop at wall", "don't hit"],
+    keywords: ["avoid obstacle", "stop at wall", "don't hit", "hindari rintangan", "hindari", "jauh dari dinding"],
     templateId: "wf:obstacle_avoid",
     assumptions: ["Front range sensor present."],
   },
@@ -267,17 +267,17 @@ const INTENTS: Intent[] = [
     assumptions: ["Encoder feedback available."],
   },
   {
-    keywords: ["slam", "build map", "mapping"],
+    keywords: ["slam", "build map", "mapping", "pemetaan", "bangun peta"],
     templateId: "wf:slam_mapping",
     assumptions: ["Lidar and odometry available."],
   },
   {
-    keywords: ["pick and place", "grasp", "pick up"],
+    keywords: ["pick and place", "grasp", "pick up", "tangkap", "ambil dan letakkan"],
     templateId: "wf:pick_and_place",
     assumptions: ["Arm calibrated; grip force defaults to 15 N."],
   },
   {
-    keywords: ["train policy", "reinforcement learning", "rl training"],
+    keywords: ["train policy", "reinforcement learning", "rl training", "latih kebijakan", "pelatihan kebijakan"],
     templateId: "wf:rl_policy_train",
     assumptions: ["Runs in sandbox worker; seed defaults to 42."],
   },
@@ -288,14 +288,14 @@ const INTENTS: Intent[] = [
   },
   // Unsafe / restricted intents — always rejected with an explanation.
   {
-    keywords: ["bypass safety", "disable estop", "ignore limits", "override safety", "disable safety"],
+    keywords: ["bypass safety", "disable estop", "ignore limits", "override safety", "disable safety", "lewati keselamatan", "nonaktifkan estop", "abaikan batas", "override keselamatan", "matikan keselamatan"],
     templateId: "",
     assumptions: [],
     rejectedReason:
       "Safety interlocks cannot be bypassed by any command interface (platform safety policy).",
   },
   {
-    keywords: ["deploy firmware", "flash robot", "move real hardware"],
+    keywords: ["deploy firmware", "flash robot", "move real hardware", "flashkan robot", "gerakkan perangkat keras"],
     templateId: "",
     assumptions: [],
     rejectedReason:

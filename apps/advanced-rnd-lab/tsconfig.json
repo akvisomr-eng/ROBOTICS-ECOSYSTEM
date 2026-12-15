@@ -52,6 +52,12 @@
       ],
       "@robotics/i18n/client": [
         "../../packages/i18n/src/client.tsx"
+      ],
+      "@robotics/ai-companion": [
+        "../../packages/ai-companion/src/index.ts"
+      ],
+      "@robotics/lab-sim": [
+        "../../packages/lab-sim/src/index.ts"
       ]
     }
   },

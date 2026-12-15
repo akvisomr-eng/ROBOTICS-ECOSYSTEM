@@ -8,11 +8,13 @@
     "start": "npx serve out -l 3002"
   },
   "dependencies": {
+    "@robotics/ai-companion": "*",
     "@robotics/ai-copilot": "*",
     "@robotics/auth": "*",
     "@robotics/command-library": "*",
     "@robotics/component-compatibility": "*",
     "@robotics/i18n": "*",
+    "@robotics/lab-sim": "*",
     "@robotics/parts-catalog": "*",
     "@robotics/robot-builder": "*",
     "@robotics/robotics-core": "*",

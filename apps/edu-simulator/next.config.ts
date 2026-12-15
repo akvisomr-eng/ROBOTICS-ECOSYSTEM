@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   basePath,
   transpilePackages: [
+    "@robotics/ai-companion",
     "@robotics/i18n",
     "@robotics/shared-types",
     "@robotics/robotics-core",

@@ -7,6 +7,7 @@ import {
   pendulumModel,
 } from "@robotics/simulation-orchestrator";
 import { useI18n } from "@robotics/i18n/client";
+import SimPanel from "../../components/SimPanel";
 import type {
   EngineId,
   SimulationResult,
@@ -61,6 +62,8 @@ export default function SimulationPage() {
     <>
       <h1>{t("sim.title")}</h1>
       <p className="lead">{t("sim.lead")}</p>
+
+      <SimPanel />
 
       <div className="card" style={{ marginTop: "1.25rem" }}>
         <h3 style={{ marginTop: 0 }}>{t("sim.configure")}</h3>
