@@ -64,12 +64,20 @@ Nothing is marked complete without evidence.
 - ⏳ AI copilot service (Teach/Design/Build/Code/Debug/Test/Research modes),
   RAG over knowledge graph, approval-gated autonomous mode.
 
-## Phase 5 — Simulation & Real-Time Lab — **Planned**
+## Phase 5 — Simulation & Real-Time Lab — **In Development**
 
 - ✅ `@robotics/telemetry-engine`: channels, stats, dropped-sample detection,
   origin tracking, CSV export with provenance columns.
-- ⏳ Simulation orchestrator + engine adapters (MuJoCo/Gazebo/Rapier/Drake…),
-  instrument implementations, WebSocket streaming (no DB polling).
+- ✅ `@robotics/simulation-orchestrator` (2026-12-15): 8 engine adapters
+  behind one interface (reference/rapier/mujoco/gazebo/webots/drake/
+  isaac_sim/physx); task-based selection with traceable score factors;
+  honest availability — unwired engines refuse (`EngineUnavailableError`)
+  instead of fabricating runs; timing classes declared per adapter
+  (browser = soft real-time only, never hard real-time). Built-in reference
+  integrator (semi-implicit Euler, deterministic, diverge-guarded) verified
+  against analytic solutions. Live UI: R&D Lab → Simulation workspace.
+- ⏳ Native worker processes for MuJoCo/Gazebo/Drake adapters, Rapier WASM
+  binding, instrument implementations, WebSocket streaming (no DB polling).
 
 ## Phase 6 — Robotics EDU Simulator — **In Development**
 

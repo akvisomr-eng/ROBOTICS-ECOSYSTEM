@@ -15,10 +15,10 @@ const MODULES = [
     status: "tested",
   },
   {
-    href: "#",
+    href: "/simulation",
     title: "Simulation Orchestration",
-    desc: "Multi-engine adapters (MuJoCo, Gazebo, Isaac, Drake, Rapier) with task-based engine selection.",
-    status: "planned",
+    desc: "Multi-engine adapters (MuJoCo, Gazebo, Isaac, Drake, Rapier) with task-based engine selection and honest availability.",
+    status: "tested",
   },
   {
     href: "#",

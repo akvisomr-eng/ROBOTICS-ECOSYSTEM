@@ -16,6 +16,7 @@ export default defineConfig({
       "@robotics/safety-engine": r("packages/safety-engine/src/index.ts"),
       "@robotics/auth": r("packages/auth/src/index.tsx"),
       "@robotics/entitlements": r("packages/entitlements/src/index.ts"),
+      "@robotics/simulation-orchestrator": r("packages/simulation-orchestrator/src/index.ts"),
     },
   },
   test: {

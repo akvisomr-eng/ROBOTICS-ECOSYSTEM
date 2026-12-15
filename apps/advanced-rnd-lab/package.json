@@ -17,6 +17,7 @@
     "@robotics/robot-builder": "*",
     "@robotics/command-library": "*",
     "@robotics/robotics-core": "*",
+    "@robotics/simulation-orchestrator": "*",
     "@robotics/auth": "*"
   },
   "devDependencies": {
