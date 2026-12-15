@@ -42,11 +42,16 @@ Nothing is marked complete without evidence.
 
 - ✅ Component schema with provenance (verified / manufacturer / distributor /
   community / estimated / unknown).
-- ✅ In-memory catalog + search + validation (10 seed components).
+- ✅ In-memory catalog + search + validation (97 seed components — 10 originals + 87 curated expansion across all 30 categories).
 - ✅ DB-backed `components` table + seed SQL mirroring TS seed.
 - ✅ Compatibility engine: 7 rules, traceable findings, worst-status wins.
 - ⏳ Datasheet ingestion, distributor connectors (Mouser API etc.),
   User Component Studio upload pipeline.
+- ✅ **Bilingual EN + Bahasa Indonesia (2026-12-15)**: `@robotics/i18n` package
+  (defineDict en↔id compile-time parity, interpolation, BCP-47 resolution,
+  localStorage-persisted locale picker) + `@robotics/auth` label props +
+  both product apps (all pages) translated; static export prerenders English
+  and hydrates the saved/navigator locale client-side.
 
 ## Phase 3 — Robot Builder — **In Development**
 

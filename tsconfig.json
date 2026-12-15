@@ -42,6 +42,9 @@
       "@robotics/safety-engine": [
         "packages/safety-engine/src/index.ts"
       ],
+      "@robotics/i18n": [
+        "packages/i18n/src/index.ts"
+      ],
       "@robotics/ai-copilot": [
         "packages/ai-copilot/src/index.ts"
       ],
@@ -53,6 +56,9 @@
       ],
       "@robotics/auth": [
         "packages/auth/src/index.tsx"
+      ],
+      "@robotics/i18n/client": [
+        "packages/i18n/src/client.tsx"
       ]
     }
   },

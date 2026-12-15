@@ -12,6 +12,7 @@
     "@robotics/auth": "*",
     "@robotics/command-library": "*",
     "@robotics/component-compatibility": "*",
+    "@robotics/i18n": "*",
     "@robotics/parts-catalog": "*",
     "@robotics/robot-builder": "*",
     "@robotics/robotics-core": "*",

@@ -1,6 +1,9 @@
+"use client";
+
 import { validateAssembly, generateBom, bomToCsv } from "@robotics/robot-builder";
 import { buildSeedCatalog } from "@robotics/parts-catalog";
 import type { Assembly } from "@robotics/shared-types";
+import { useI18n } from "@robotics/i18n/client";
 
 /**
  * Reference assembly used by the demo page. In the full product this comes
@@ -40,6 +43,7 @@ function demoAssembly(): Assembly {
 }
 
 export default function AssemblyPage() {
+  const { t } = useI18n();
   const catalog = buildSeedCatalog();
   const assembly = demoAssembly();
   const validation = validateAssembly(assembly, catalog);
@@ -48,49 +52,50 @@ export default function AssemblyPage() {
 
   return (
     <>
-      <h1>Assembly &amp; BOM</h1>
-      <p className="lead">
-        The Bill of Materials is generated strictly from assembly + catalog data. Missing prices
-        are never invented — the total stays null and the caveats say why.
-      </p>
+      <h1>{t("assembly.title")}</h1>
+      <p className="lead">{t("assembly.lead")}</p>
 
       <div className="grid">
         <div className="card">
           <span className={"badge " + (validation.valid ? "ok" : "err")}>
-            {validation.valid ? "valid" : "invalid"}
+            {validation.valid ? t("assembly.valid") : t("assembly.invalid")}
           </span>
-          <h3>Assembly: {assembly.name}</h3>
+          <h3>{t("assembly.heading", { name: assembly.name })}</h3>
           <p>
-            {assembly.components.length} components · {assembly.joints.length} joints ·{" "}
-            {assembly.nets.length} electrical nets · revision {assembly.revision}
+            {t("assembly.stats", {
+              components: assembly.components.length,
+              joints: assembly.joints.length,
+              nets: assembly.nets.length,
+              rev: assembly.revision,
+            })}
           </p>
         </div>
         <div className="card">
-          <span className="badge mute">{bom.lines.length} BOM lines</span>
+          <span className="badge mute">{t("assembly.bomLines", { n: bom.lines.length })}</span>
           <h3>
-            Total:{" "}
+            {t("assembly.total")}{" "}
             {bom.totalPrice
               ? `${bom.totalPrice.amount.toFixed(2)} ${bom.totalPrice.currency}`
-              : "not available"}
+              : t("assembly.notAvailable")}
           </h3>
-          <p>{bom.caveats.length ? bom.caveats.join(" · ") : "All lines priced."}</p>
+          <p>{bom.caveats.length ? bom.caveats.join(" · ") : t("assembly.allPriced")}</p>
         </div>
       </div>
 
-      <h2 style={{ marginTop: "1.75rem", fontSize: "1.1rem" }}>Validation report</h2>
+      <h2 style={{ marginTop: "1.75rem", fontSize: "1.1rem" }}>{t("assembly.validationTitle")}</h2>
       <table>
         <thead>
           <tr>
-            <th style={{ width: "10%" }}>Severity</th>
-            <th style={{ width: "24%" }}>Code</th>
-            <th>Message</th>
+            <th style={{ width: "10%" }}>{t("assembly.thSeverity")}</th>
+            <th style={{ width: "24%" }}>{t("assembly.thCode")}</th>
+            <th>{t("assembly.thMessage")}</th>
           </tr>
         </thead>
         <tbody>
           {validation.issues.length === 0 ? (
             <tr>
               <td colSpan={3} className="muted">
-                No issues found.
+                {t("assembly.noIssues")}
               </td>
             </tr>
           ) : (
@@ -111,17 +116,17 @@ export default function AssemblyPage() {
         </tbody>
       </table>
 
-      <h2 style={{ marginTop: "1.75rem", fontSize: "1.1rem" }}>Bill of Materials</h2>
+      <h2 style={{ marginTop: "1.75rem", fontSize: "1.1rem" }}>{t("assembly.bomTitle")}</h2>
       <table>
         <thead>
           <tr>
-            <th>Qty</th>
-            <th>Part number</th>
-            <th>Manufacturer</th>
-            <th>Description</th>
-            <th>Unit price</th>
-            <th>Line total</th>
-            <th>Availability provenance</th>
+            <th>{t("assembly.thQty")}</th>
+            <th>{t("assembly.thPartNumber")}</th>
+            <th>{t("assembly.thManufacturer")}</th>
+            <th>{t("assembly.thDescription")}</th>
+            <th>{t("assembly.thUnitPrice")}</th>
+            <th>{t("assembly.thLineTotal")}</th>
+            <th>{t("assembly.thAvailProv")}</th>
           </tr>
         </thead>
         <tbody>
@@ -145,7 +150,7 @@ export default function AssemblyPage() {
         </tbody>
       </table>
 
-      <h2 style={{ marginTop: "1.75rem", fontSize: "1.1rem" }}>Procurement CSV</h2>
+      <h2 style={{ marginTop: "1.75rem", fontSize: "1.1rem" }}>{t("assembly.csvTitle")}</h2>
       <pre>{csv}</pre>
     </>
   );

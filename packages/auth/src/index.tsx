@@ -126,8 +126,62 @@ const buttonStyle: React.CSSProperties = {
   color: "#fff",
 };
 
+/** Overridable UI strings so both products can render auth in en/id. */
+export interface AuthLabels {
+  signIn: string;
+  signOut: string;
+  signUp: string;
+  createAccount: string;
+  emailPlaceholder: string;
+  passwordPlaceholder: string;
+  needAccount: string;
+  haveAccount: string;
+  pleaseWait: string;
+  invalidEmail: string;
+  passwordTooShort: string;
+  authFailed: string;
+  accountCreatedConfirm: string;
+  accountCreatedSignedIn: string;
+  signedIn: string;
+  notConfiguredTitle: string;
+  notConfiguredHint: string;
+  headerNotConfigured: string;
+}
+
+export const DEFAULT_AUTH_LABELS: AuthLabels = {
+  signIn: "Sign in",
+  signOut: "Sign out",
+  signUp: "Sign up",
+  createAccount: "Create account",
+  emailPlaceholder: "Email",
+  passwordPlaceholder: "Password (min 6 characters)",
+  needAccount: "Need an account? Sign up",
+  haveAccount: "Have an account? Sign in",
+  pleaseWait: "Please wait…",
+  invalidEmail: "Enter a valid email address.",
+  passwordTooShort: "Password must be at least 6 characters.",
+  authFailed: "Authentication failed.",
+  accountCreatedConfirm: "Account created. Check your email to confirm, then sign in.",
+  accountCreatedSignedIn: "Account created and signed in.",
+  signedIn: "Signed in.",
+  notConfiguredTitle: "Authentication is not configured.",
+  notConfiguredHint: "Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY at build time.",
+  headerNotConfigured: "auth not configured",
+};
+
+function withLabels(labels?: Partial<AuthLabels>): AuthLabels {
+  return { ...DEFAULT_AUTH_LABELS, ...labels };
+}
+
 /** Header widget: sign-in link, or signed-in identity with sign-out. */
-export function HeaderAuth({ accent = "#ffffff" }: { accent?: string }) {
+export function HeaderAuth({
+  accent = "#ffffff",
+  labels,
+}: {
+  accent?: string;
+  labels?: Partial<AuthLabels>;
+}) {
+  const L = withLabels(labels);
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -154,7 +208,7 @@ export function HeaderAuth({ accent = "#ffffff" }: { accent?: string }) {
   if (!isAuthConfigured()) {
     return (
       <span style={{ fontSize: "0.78rem", opacity: 0.75, color: accent }}>
-        auth not configured
+        {L.headerNotConfigured}
       </span>
     );
   }
@@ -173,14 +227,14 @@ export function HeaderAuth({ accent = "#ffffff" }: { accent?: string }) {
           opacity: 0.95,
         }}
       >
-        Sign in
+        {L.signIn}
       </a>
     );
   }
   return (
     <span style={{ display: "inline-flex", gap: "0.6rem", alignItems: "center", color: accent, fontSize: "0.82rem" }}>
       <span title={session.user.email ?? undefined}>
-        {session.user.email ?? "signed in"}
+        {session.user.email ?? L.signedIn}
       </span>
       <button
         onClick={() => {
@@ -195,14 +249,21 @@ export function HeaderAuth({ accent = "#ffffff" }: { accent?: string }) {
           fontSize: "0.78rem",
         }}
       >
-        Sign out
+        {L.signOut}
       </button>
     </span>
   );
 }
 
 /** Sign-in / sign-up form used at /auth in both products. */
-export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
+export function AuthPanel({
+  accent = "#2563eb",
+  labels,
+}: {
+  accent?: string;
+  labels?: Partial<AuthLabels>;
+}) {
+  const L = withLabels(labels);
   const [mode, setMode] = useState<"sign_in" | "sign_up">("sign_in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -214,11 +275,11 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
     setError(null);
     setMessage(null);
     if (!isValidEmail(email)) {
-      setError("Enter a valid email address.");
+      setError(L.invalidEmail);
       return;
     }
     if (!isValidPassword(password)) {
-      setError("Password must be at least 6 characters.");
+      setError(L.passwordTooShort);
       return;
     }
     setBusy(true);
@@ -228,13 +289,13 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
           ? await signInWithEmail(email, password)
           : await signUpWithEmail(email, password);
       if (!result.ok) {
-        setError(result.error ?? "Authentication failed.");
+        setError(result.error ?? L.authFailed);
       } else if (result.needsConfirmation) {
-        setMessage("Account created. Check your email to confirm, then sign in.");
+        setMessage(L.accountCreatedConfirm);
       } else if (mode === "sign_up") {
-        setMessage("Account created and signed in.");
+        setMessage(L.accountCreatedSignedIn);
       } else {
-        setMessage("Signed in.");
+        setMessage(L.signedIn);
       }
     } finally {
       setBusy(false);
@@ -244,9 +305,9 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
   if (!isAuthConfigured()) {
     return (
       <div style={{ padding: "1.25rem", border: "1px solid #cbd5e1", borderRadius: "12px" }}>
-        <strong>Authentication is not configured.</strong>
+        <strong>{L.notConfiguredTitle}</strong>
         <p style={{ fontSize: "0.875rem", color: "#64748b", marginBottom: 0 }}>
-          Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY at build time.
+          {L.notConfiguredHint}
         </p>
       </div>
     );
@@ -270,12 +331,12 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
       }}
     >
       <h2 style={{ margin: 0, fontSize: "1.15rem" }}>
-        {mode === "sign_in" ? "Sign in" : "Create account"}
+        {mode === "sign_in" ? L.signIn : L.createAccount}
       </h2>
       <input
         style={inputStyle}
         type="email"
-        placeholder="Email"
+        placeholder={L.emailPlaceholder}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         autoComplete="email"
@@ -283,7 +344,7 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
       <input
         style={inputStyle}
         type="password"
-        placeholder="Password (min 6 characters)"
+        placeholder={L.passwordPlaceholder}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         autoComplete={mode === "sign_in" ? "current-password" : "new-password"}
@@ -299,7 +360,7 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
         </div>
       )}
       <button type="submit" style={{ ...buttonStyle, background: accent }} disabled={busy}>
-        {busy ? "Please wait…" : mode === "sign_in" ? "Sign in" : "Sign up"}
+        {busy ? L.pleaseWait : mode === "sign_in" ? L.signIn : L.signUp}
       </button>
       <button
         type="button"
@@ -311,7 +372,7 @@ export function AuthPanel({ accent = "#2563eb" }: { accent?: string }) {
           border: `1px solid ${accent}`,
         }}
       >
-        {mode === "sign_in" ? "Need an account? Sign up" : "Have an account? Sign in"}
+        {mode === "sign_in" ? L.needAccount : L.haveAccount}
       </button>
     </form>
   );

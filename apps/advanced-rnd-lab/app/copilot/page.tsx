@@ -8,19 +8,25 @@ import {
   type CopilotMode,
   type CopilotResponse,
 } from "@robotics/ai-copilot";
+import { useI18n } from "@robotics/i18n/client";
 
-const MODE_BLURBS: Record<CopilotMode, string> = {
-  teach: "Curated instruction from the internal knowledge base",
-  design: "Compatibility-engine answers on parts pairs",
-  build: "Assembly validation + auto-BOM on real data",
-  code: "NL → inspectable workflow compilation",
-  debug: "Validation-grounded diagnosis",
-  test: "Template test plans",
-  research: "Primary-source reading lists",
-  autonomous: "Double-gated plan generator (plan-only)",
-};
+function useModeBlurbs() {
+  const { t } = useI18n();
+  return {
+    teach: t("copilot.mode.teach"),
+    design: t("copilot.mode.design"),
+    build: t("copilot.mode.build"),
+    code: t("copilot.mode.code"),
+    debug: t("copilot.mode.debug"),
+    test: t("copilot.mode.test"),
+    research: t("copilot.mode.research"),
+    autonomous: t("copilot.mode.autonomous"),
+  } as Record<CopilotMode, string>;
+}
 
 export default function CopilotPage() {
+  const { t } = useI18n();
+  const MODE_BLURBS = useModeBlurbs();
   const [mode, setMode] = useState<CopilotMode>("teach");
   const [input, setInput] = useState("");
   const [tier, setTier] = useState("free_education");
@@ -52,18 +58,12 @@ export default function CopilotPage() {
         <p className="text-sm uppercase tracking-widest text-sky-700">
           Robotics Advanced R&amp;D Lab
         </p>
-        <h1 className="text-3xl font-bold text-slate-900">AI Engineering Copilot</h1>
+        <h1 className="text-3xl font-bold text-slate-900">{t("copilot.title")}</h1>
         <p className="max-w-3xl text-slate-600">
-          Explainable, engine-backed engineering assistance across 8 modes. Every answer
-          cites its engine, rule id, or knowledge-base provenance — no free-form
-          invention, no black boxes.
+          {t("copilot.lead")}
         </p>
         <p className="max-w-3xl rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>Architecture note:</strong> this build has no LLM — responses are
-          deterministic, derived from the ecosystem&apos;s own engines (compatibility,
-          builder, command compiler, safety, entitlements) and a curated knowledge base
-          tagged with provenance. Paid LLM APIs require explicit owner approval
-          (provider + cost + alternatives).
+          <strong>{t("copilot.archStrong")}</strong> {t("copilot.arch")}
         </p>
       </header>
 
@@ -83,7 +83,7 @@ export default function CopilotPage() {
             <span className="block text-sm text-slate-600">{MODE_BLURBS[m]}</span>
             {m === "autonomous" && (
               <span className="mt-1 block text-xs font-semibold text-rose-600">
-                permission-gated · plan-only · never executes
+                {t("copilot.autonomousTag")}
               </span>
             )}
           </button>
@@ -92,24 +92,24 @@ export default function CopilotPage() {
 
       <section className="rounded border border-slate-200 bg-white p-4 space-y-3">
         <label className="block text-sm font-medium text-slate-700">
-          Question / instruction
+          {t("copilot.askLabel")}
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             rows={2}
             placeholder={
               mode === "design"
-                ? "component ids are passed via the API; empty here → asks for components"
+                ? t("copilot.placeholderDesign")
                 : mode === "teach"
-                  ? "e.g. explain PID control"
-                  : "e.g. move forward 2 meters"
+                  ? t("copilot.placeholderTeach")
+                  : t("copilot.placeholderDefault")
             }
             className="mt-1 w-full rounded border border-slate-300 p-2 font-mono text-sm"
           />
         </label>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-medium text-slate-700">
-            Tier
+            {t("copilot.tier")}
             <select
               value={tier}
               onChange={(e) => setTier(e.target.value)}
@@ -122,7 +122,7 @@ export default function CopilotPage() {
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">
-            Role
+            {t("copilot.role")}
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
@@ -139,7 +139,7 @@ export default function CopilotPage() {
             onClick={run}
             className="rounded bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"
           >
-            Ask copilot
+            {t("copilot.ask")}
           </button>
         </div>
       </section>
@@ -157,7 +157,7 @@ export default function CopilotPage() {
                   : "bg-amber-100 text-amber-800"
               }`}
             >
-              confidence: {resp.confidence}
+              {t("copilot.confidence", { value: resp.confidence })}
             </span>
             {resp.gate && (
               <span
@@ -167,7 +167,7 @@ export default function CopilotPage() {
                     : "bg-rose-100 text-rose-800"
                 }`}
               >
-                {resp.gate.planAllowed ? "plan allowed · execution blocked" : "blocked"}
+                {resp.gate.planAllowed ? t("copilot.planAllowed") : t("copilot.blocked")}
               </span>
             )}
           </div>
@@ -175,13 +175,13 @@ export default function CopilotPage() {
           {resp.gate && (
             <div className="rounded border border-slate-200 bg-slate-50 p-3">
               <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">
-                Gate chain
+                {t("copilot.gateChain")}
               </p>
               <ul className="space-y-1 text-sm">
                 {resp.gate.checks.map((c) => (
                   <li key={c.name} className="font-mono">
                     <span className={c.passed ? "text-emerald-600" : "text-rose-600"}>
-                      {c.passed ? "PASS" : "FAIL"}
+                      {c.passed ? t("copilot.pass") : t("copilot.fail")}
                     </span>{" "}
                     <span className="text-slate-700">{c.name}</span>
                     <span className="text-slate-500"> — {c.detail}</span>
@@ -204,7 +204,7 @@ export default function CopilotPage() {
 
           {resp.assumptions.length > 0 && (
             <div className="rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
-              <p className="mb-1 font-bold">Assumptions</p>
+              <p className="mb-1 font-bold">{t("copilot.assumptions")}</p>
               <ul className="list-inside list-disc">
                 {resp.assumptions.map((a) => (
                   <li key={a}>{a}</li>
@@ -217,13 +217,13 @@ export default function CopilotPage() {
 
       <section className="rounded border border-slate-200 bg-white p-4">
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-          Curated knowledge base ({KNOWLEDGE_BASE.length} entries, provenance-tagged)
+          {t("copilot.kbTitle", { n: KNOWLEDGE_BASE.length })}
         </h2>
         <ul className="mt-2 space-y-1 text-sm text-slate-700">
           {KNOWLEDGE_BASE.map((k) => (
             <li key={k.id} className="font-mono">
               <span className="text-slate-500">{k.id}</span> — {k.topic} ({k.level}){" "}
-              <span className="text-slate-400">· provenance: {k.provenance}</span>
+              <span className="text-slate-400">· {t("copilot.provenance", { value: k.provenance })}</span>
               <span className="block text-xs text-slate-500">{k.summary}</span>
             </li>
           ))}
