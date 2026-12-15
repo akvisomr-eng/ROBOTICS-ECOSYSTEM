@@ -16,8 +16,8 @@ Nothing is marked complete without evidence.
 - ✅ Shared identity/permission types (`@robotics/shared-types`).
 - ✅ Supabase migration `0001_foundation`: profiles, organizations,
   org_members, projects, components, assemblies, audit_logs.
-- ✅ RLS enabled on all 7 tables; 22 policies verified live; anon access
-  probe returned 0 rows and denied inserts (see `supabase/tests/`).
+- ✅ RLS enabled on all 8 tables; 23 policies verified live; anon access
+  probe returned 0 tenant rows and denied inserts (see `supabase/tests/`).
 - ✅ Audit log append-only (no update/delete policies).
 - ✅ Supabase Auth integrated (`@robotics/auth`): email/password sign-up and
   sign-in, session persistence, base-path-aware header + auth pages in both
@@ -29,7 +29,14 @@ Nothing is marked complete without evidence.
   verified via live fetches (portal, EDU parts `?q=`, R&D compatibility `?a=&b=`,
   auth pages, CSS asset). GitHub Pages stays as a manual fallback (the
   connected GitHub token cannot enable Pages: 403).
-- ⏳ Entitlements/tiers enforcement middleware — next.
+- ✅ **Entitlements/tiers enforcement (2026-12-15)**: `@robotics/entitlements`
+  engine (32 features × 8 tiers, traceable decisions, safety ungated,
+  fail-closed on unknown features, autonomous-mode role gate) + DB mirror
+  `tier_features` (189 rows, RLS, anon read-only) + `org_has_feature()`
+  SECURITY DEFINER helper. Parity test fails on TS↔SQL drift; live probes
+  `ALL_PROBES_PASSED` (matrix counts, anon write denied, helper honors tier).
+- ⏳ Entitlements enforcement in product UI (tier badges/upsell surfaces) —
+  with first paid-gated feature.
 
 ## Phase 2 — Global Parts Universe — **In Development**
 

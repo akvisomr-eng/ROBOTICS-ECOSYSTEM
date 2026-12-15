@@ -4,10 +4,14 @@
 --
 -- NOTE: this file documents executed probes. The live verification run on
 -- 2026-12-15 against project hbzxcassmvuymkhihmgp confirmed:
---   * 7/7 tables have relrowsecurity = true
---   * 22 policies present
+--   * 8/8 tables have relrowsecurity = true (incl. tier_features)
+--   * 23 policies present (22 foundation + tier_features_read)
 --   * anon SELECT on organizations/org_members/components returns 0 rows
 --   * anon INSERT into organizations is denied
+--   * anon SELECT on tier_features returns exactly 189 config rows
+--   * anon INSERT into tier_features is denied (no insert policy)
+--   * org_has_feature() matches the matrix for all probe cases
+--   * result: ALL_PROBES_PASSED
 
 begin;
 
@@ -17,7 +21,7 @@ declare
   t text;
   missing text[] := array[]::text[];
 begin
-  foreach t in array array['profiles','organizations','org_members','projects','components','assemblies','audit_logs'] loop
+  foreach t in array array['profiles','organizations','org_members','projects','components','assemblies','audit_logs','tier_features'] loop
     if not exists (
       select 1 from pg_class c
       join pg_namespace n on n.oid = c.relnamespace
@@ -31,7 +35,8 @@ begin
   end if;
 end $$;
 
--- 2. Anonymous role must not see any tenant rows.
+-- 2. Anonymous role must not see any tenant rows (but CAN read the
+--    entitlement matrix: it is product configuration, not tenant data).
 set local role anon;
 do $$
 declare
@@ -43,6 +48,8 @@ begin
   if n <> 0 then raise exception 'anon sees % member rows', n; end if;
   select count(*) into n from public.components where visibility <> 'public';
   if n <> 0 then raise exception 'anon sees % private components', n; end if;
+  select count(*) into n from public.tier_features;
+  if n <> 189 then raise exception 'anon sees % tier_features rows, expected 189', n; end if;
 end $$;
 
 -- 3. Anonymous INSERT must be denied by policy.
@@ -58,5 +65,46 @@ begin
   end;
 end $$;
 
+-- 4. Anon can read the entitlement config but never write it.
+do $$
+begin
+  begin
+    insert into public.tier_features (tier, feature_id)
+    values ('free_education', 'probe.should_fail');
+    raise exception 'RLS_BYPASS: anon tier_features insert succeeded';
+  exception
+    when insufficient_privilege or check_violation then
+      null; -- expected: no insert policy exists
+  end;
+end $$;
+
 reset role;
+
+-- 5. org_has_feature honors the matrix (SECURITY DEFINER helper; runs as
+--    superuser so the probe org can be created, then cleans up).
+do $$
+declare
+  org uuid;
+  ok boolean;
+begin
+  insert into public.organizations (id, name, tier)
+  values ('00000000-0000-0000-0000-000000000efe', '__rls_entitlement_probe__', 'research_lab')
+  returning id into org;
+
+  ok := public.org_has_feature(org, 'ai.autonomous');
+  if not ok then raise exception 'research_lab should have ai.autonomous'; end if;
+
+  ok := public.org_has_feature(org, 'compute.credits');
+  if ok then raise exception 'research_lab should NOT have compute.credits'; end if;
+
+  ok := public.org_has_feature(org, 'safety.estop');
+  if not ok then raise exception 'every tier must have safety.estop'; end if;
+
+  ok := public.org_has_feature('00000000-0000-0000-0000-000000000000', 'safety.estop');
+  if ok then raise exception 'unknown org must not have features'; end if;
+
+  delete from public.organizations where id = org;
+end $$;
+
 rollback;
+select 'ALL_PROBES_PASSED' as result;

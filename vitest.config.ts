@@ -15,6 +15,7 @@ export default defineConfig({
       "@robotics/telemetry-engine": r("packages/telemetry-engine/src/index.ts"),
       "@robotics/safety-engine": r("packages/safety-engine/src/index.ts"),
       "@robotics/auth": r("packages/auth/src/index.tsx"),
+      "@robotics/entitlements": r("packages/entitlements/src/index.ts"),
     },
   },
   test: {
