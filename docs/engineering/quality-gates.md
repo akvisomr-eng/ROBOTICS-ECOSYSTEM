@@ -6,7 +6,7 @@ Verified · Production Ready. Evidence column is mandatory.
 | # | Acceptance criterion | Status | Evidence |
 |---|---|---|---|
 | 1 | Both products operate independently | **Verified** | Live: `/functions/v1/site/edu/` and `/functions/v1/site/lab/` serve distinct apps (fetch-verified 2026-12-15); separate builds + distinct identity/nav/branding |
-| 2 | Shared identity & permission architecture | **Tested** | `shared-types` roles/tiers + Supabase RLS (7 tables, 22 policies, verified live 2026-12-15); shared `@robotics/auth` client + auth pages live on both products |
+| 2 | Shared identity & permission architecture | **Tested** | `shared-types` roles/tiers + Supabase RLS (8 tables, 23 policies, verified live 2026-12-15); shared `@robotics/auth` client + auth pages live on both products; `@robotics/entitlements` matrix (189 grants) mirrored by `tier_features` with drift-failing parity test + `org_has_feature()` live-probed |
 | 3 | Component catalog supports real metadata | **Tested** | `parts-catalog` tests (6) incl. required manufacturer/MPN validation |
 | 4 | Robot Builder assembles a functional model | **In Development** | Assembly model + validation tested (11 tests); 3D drag-and-drop not yet built |
 | 5 | Compatibility checks are traceable | **Tested** | `component-compatibility` tests (7): rule id + inputs + explanation + remediation |
@@ -27,9 +27,9 @@ Verified · Production Ready. Evidence column is mandatory.
 | 20 | Digital twin synchronizes devices | **Planned** | Phase 8/11 |
 | 21 | Multi-robot monitoring works | **Planned** | Phase 5 |
 | 22 | AI-generated workflows inspectable & validated | **Tested** | NL compiler returns steps + assumptions; safety refusals tested |
-| 23 | RLS & tenant isolation pass tests | **Verified** | Live probes on `hbzxcassmvuymkhihmgp`: RLS on 7/7 tables, anon sees 0 rows, anon insert denied |
+| 23 | RLS & tenant isolation pass tests | **Verified** | Live probes on `hbzxcassmvuymkhihmgp`: RLS on 8/8 tables, anon sees 0 tenant rows (189 config rows by design), anon inserts denied — `ALL_PROBES_PASSED` 2026-12-15 |
 | 24 | CI/CD operational | **Tested** | `.github/workflows/ci.yml` (typecheck, tests, app builds, migration gate); Pages deploy workflow kept manual (GitHub token lacks pages scope — 403) |
-| 25 | Critical security & safety tests pass | **Tested** | 83/83 unit tests green incl. safety-engine suite, auth client, and edge-function host |
+| 25 | Critical security & safety tests pass | **Tested** | 106/106 unit tests green incl. safety-engine, auth client, edge-function host, entitlements engine + SQL parity |
 | 26 | Documentation matches implemented behavior | **Tested** | Roadmap + ADRs list only what code/DB prove |
 | 27 | No critical feature is a nonfunctional placeholder | **Tested** | Every `tested` row has automated tests or live probes behind it |
 

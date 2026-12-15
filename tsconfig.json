@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -14,15 +18,36 @@
     "outDir": "dist-types",
     "baseUrl": ".",
     "paths": {
-      "@robotics/shared-types": ["packages/shared-types/src/index.ts"],
-      "@robotics/robotics-core": ["packages/robotics-core/src/index.ts"],
-      "@robotics/parts-catalog": ["packages/parts-catalog/src/index.ts"],
-      "@robotics/component-compatibility": ["packages/component-compatibility/src/index.ts"],
-      "@robotics/robot-builder": ["packages/robot-builder/src/index.ts"],
-      "@robotics/command-library": ["packages/command-library/src/index.ts"],
-      "@robotics/telemetry-engine": ["packages/telemetry-engine/src/index.ts"],
-      "@robotics/safety-engine": ["packages/safety-engine/src/index.ts"],
-      "@robotics/auth": ["packages/auth/src/index.tsx"]
+      "@robotics/shared-types": [
+        "packages/shared-types/src/index.ts"
+      ],
+      "@robotics/robotics-core": [
+        "packages/robotics-core/src/index.ts"
+      ],
+      "@robotics/parts-catalog": [
+        "packages/parts-catalog/src/index.ts"
+      ],
+      "@robotics/component-compatibility": [
+        "packages/component-compatibility/src/index.ts"
+      ],
+      "@robotics/robot-builder": [
+        "packages/robot-builder/src/index.ts"
+      ],
+      "@robotics/command-library": [
+        "packages/command-library/src/index.ts"
+      ],
+      "@robotics/telemetry-engine": [
+        "packages/telemetry-engine/src/index.ts"
+      ],
+      "@robotics/safety-engine": [
+        "packages/safety-engine/src/index.ts"
+      ],
+      "@robotics/entitlements": [
+        "packages/entitlements/src/index.ts"
+      ],
+      "@robotics/auth": [
+        "packages/auth/src/index.tsx"
+      ]
     }
   },
   "include": [
@@ -32,5 +57,9 @@
     "supabase/functions/site/index.ts",
     "supabase/functions/site/site.test.ts"
   ],
-  "exclude": ["node_modules", "**/dist/**", "apps/**"]
+  "exclude": [
+    "node_modules",
+    "**/dist/**",
+    "apps/**"
+  ]
 }
