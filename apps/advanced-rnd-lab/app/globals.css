@@ -178,6 +178,14 @@ tr:last-child td {
   border-bottom: none;
 }
 
+/* standalone inline row (divs, headers, control groups) */
+.inline {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 form.inline {
   display: flex;
   gap: 0.6rem;
