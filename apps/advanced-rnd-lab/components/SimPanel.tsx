@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   facesForModel,
@@ -18,6 +19,8 @@ import { buildSeedCatalog } from "@robotics/parts-catalog";
 import { validateAssembly, generateBom } from "@robotics/robot-builder";
 import { useI18n } from "@robotics/i18n/client";
 import { referenceAssembly, referenceWorkflow } from "../lib/reference-assembly";
+
+const PhotoSimView = dynamic(() => import("./PhotoSimView"), { ssr: false, loading: () => null });
 
 const CANVAS = { width: 640, height: 460 };
 const UNIT_ZOOM = 46;
@@ -384,26 +387,10 @@ function ElectricalCard() {
 
 export default function SimPanel() {
   const { t } = useI18n();
-  const [yaw, setYaw] = useState(0.6);
-  const [zoom, setZoom] = useState(UNIT_ZOOM);
-  const [auto, setAuto] = useState(false);
-  const [resetKey3d, setResetKey3d] = useState(0);
-  const invRef = useRef<number | null>(null);
+  const [yaw] = useState(0.6);
+  const [zoom] = useState(UNIT_ZOOM);
 
-  // auto-rotate loop
-  useEffect(() => {
-    if (!auto) return;
-    let frame = 0;
-    const id = window.setInterval(() => {
-      frame += 1;
-      setYaw((y) => y + 0.012);
-    }, 40);
-    return () => window.clearInterval(id);
-  }, [auto]);
-
-  useEffect(() => {
-    invRef.current = null;
-  }, [resetKey3d]);
+  const [webglFailed, setWebglFailed] = useState(false);
 
   const catalog = buildSeedCatalog();
   const assembly = referenceAssembly();
@@ -427,46 +414,24 @@ export default function SimPanel() {
         {t("sim3d.lead")}
       </p>
 
-      {/* 3D wireframe + controls */}
+      {/* 3D photorealistic render */}
       <div className="grid">
         <div className="card" style={{ gridColumn: "span 2" }}>
           <div className="inline" style={{ justifyContent: "space-between" }}>
-            <h3 style={{ marginTop: 0 }}>{t("sim3d.wireframe")}</h3>
-            <button type="button" onClick={() => setAuto((v) => !v)}>
-              {auto ? t("sim3d.stop") : t("sim3d.autoRotate")}
-            </button>
+            <h3 style={{ marginTop: 0 }}>{t("sim3d.render")}</h3>
           </div>
-          <Wireframe yaw={yaw} zoom={zoom} />
-          <div className="inline" style={{ flexWrap: "wrap", gap: "0.85rem", marginTop: "0.5rem" }}>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-              {t("sim3d.yaw")}
-              <input
-                type="range"
-                min={-180}
-                max={180}
-                value={Math.round(yaw * 57.2958)}
-                onChange={(e) => {
-                  setAuto(false);
-                  setYaw((Number(e.target.value) * Math.PI) / 180);
-                }}
-              />
-            </label>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-              {t("sim3d.zoom")}
-              <input
-                type="range"
-                min={26}
-                max={80}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-              />
-            </label>
-            <button type="button" onClick={() => { setAuto(false); setYaw(0.6); setZoom(UNIT_ZOOM); setResetKey3d((k) => k + 1); }}>
-              {t("elec.reset")}
-            </button>
-          </div>
-          <p className="muted" style={{ fontSize: "0.75rem", marginBottom: 0 }}>
-            {t("sim3d.wireframeNote")}
+          {webglFailed ? (
+            <>
+              <div className="muted" style={{ fontSize: "0.75rem", marginBottom: "0.4rem" }}>
+                {t("sim3d.fallback")}
+              </div>
+              <Wireframe yaw={yaw} zoom={zoom} />
+            </>
+          ) : (
+            <PhotoSimView onWebGLFailure={() => setWebglFailed(true)} />
+          )}
+          <p className="muted" style={{ fontSize: "0.75rem", marginBottom: 0, marginTop: "0.5rem" }}>
+            {t("sim3d.note")}
           </p>
         </div>
 
