@@ -42,6 +42,9 @@
       "@robotics/safety-engine": [
         "packages/safety-engine/src/index.ts"
       ],
+      "@robotics/simulation-orchestrator": [
+        "packages/simulation-orchestrator/src/index.ts"
+      ],
       "@robotics/entitlements": [
         "packages/entitlements/src/index.ts"
       ],

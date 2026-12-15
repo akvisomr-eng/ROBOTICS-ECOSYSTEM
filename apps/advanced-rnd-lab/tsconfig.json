@@ -43,6 +43,9 @@
       ],
       "@robotics/auth": [
         "../../packages/auth/src/index.tsx"
+      ],
+      "@robotics/simulation-orchestrator": [
+        "../../packages/simulation-orchestrator/src/index.ts"
       ]
     }
   },

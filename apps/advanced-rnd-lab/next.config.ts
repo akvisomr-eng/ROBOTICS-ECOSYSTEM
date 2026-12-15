@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     "@robotics/robot-builder",
     "@robotics/command-library",
     "@robotics/auth",
+    "@robotics/simulation-orchestrator",
   ],
 };
 

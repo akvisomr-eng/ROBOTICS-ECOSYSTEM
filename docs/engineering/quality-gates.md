@@ -11,7 +11,7 @@ Verified · Production Ready. Evidence column is mandatory.
 | 4 | Robot Builder assembles a functional model | **In Development** | Assembly model + validation tested (11 tests); 3D drag-and-drop not yet built |
 | 5 | Compatibility checks are traceable | **Tested** | `component-compatibility` tests (7): rule id + inputs + explanation + remediation |
 | 6 | BOM from actual assembly data | **Tested** | `robot-builder` tests: quantity aggregation, null totals when unpriced, CSV shape |
-| 7 | Mechanical joints work in simulation | **Planned** | Needs physics adapter (Phase 5) |
+| 7 | Mechanical joints work in simulation | **In Development** | Orchestrator + 8 adapters shipped (127 tests) with honest availability; joint-level simulation pending native/WASM engine wiring |
 | 8 | Electrical circuits produce validated outputs | **Planned** | Circuit simulation not yet built |
 | 9 | Robot moves in 3D viewport via runtime | **Planned** | Viewport not yet built |
 | 10 | Joint values reflect runtime state | **Planned** | Depends on #9 |
@@ -29,13 +29,13 @@ Verified · Production Ready. Evidence column is mandatory.
 | 22 | AI-generated workflows inspectable & validated | **Tested** | NL compiler returns steps + assumptions; safety refusals tested |
 | 23 | RLS & tenant isolation pass tests | **Verified** | Live probes on `hbzxcassmvuymkhihmgp`: RLS on 8/8 tables, anon sees 0 tenant rows (189 config rows by design), anon inserts denied — `ALL_PROBES_PASSED` 2026-12-15 |
 | 24 | CI/CD operational | **Tested** | `.github/workflows/ci.yml` (typecheck, tests, app builds, migration gate); Pages deploy workflow kept manual (GitHub token lacks pages scope — 403) |
-| 25 | Critical security & safety tests pass | **Tested** | 106/106 unit tests green incl. safety-engine, auth client, edge-function host, entitlements engine + SQL parity |
+| 25 | Critical security & safety tests pass | **Tested** | 127/127 unit tests green incl. safety-engine, auth client, edge-function host, entitlements + SQL parity, simulation orchestrator |
 | 26 | Documentation matches implemented behavior | **Tested** | Roadmap + ADRs list only what code/DB prove |
 | 27 | No critical feature is a nonfunctional placeholder | **Tested** | Every `tested` row has automated tests or live probes behind it |
 
 ## Summary
 
-- **Verified:** 2 · **Tested:** 11 · **In Development:** 1 · **Planned:** 13
+- **Verified:** 2 · **Tested:** 11 · **In Development:** 2 · **Planned:** 12
 - No feature is claimed Production Ready in this iteration.
 - Live host (2026-12-15): <https://hbzxcassmvuymkhihmgp.supabase.co/functions/v1/site/> —
   Edge Function `site` serving `deploy/site/` from `main`; portal, both

@@ -13,6 +13,7 @@ const NAV = [
   { href: "/", label: "Workspace" },
   { href: "/compatibility", label: "Compatibility" },
   { href: "/assembly", label: "Assembly & BOM" },
+  { href: "/simulation", label: "Simulation" },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
