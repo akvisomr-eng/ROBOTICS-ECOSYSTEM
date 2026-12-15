@@ -9,12 +9,34 @@ Two products, one core:
 | **Robotics EDU Simulator** | `apps/edu-simulator` | Learn · Build · Experiment — curriculum L0–L8, parts lab, command lab |
 | **Robotics Advanced R&D Lab** | `apps/advanced-rnd-lab` | Design · Simulate · Validate · Deploy — compatibility, assembly & BOM, engineering workspace |
 
+## Live deployment
+
+**Public URL: <https://hbzxcassmvuymkhihmgp.supabase.co/functions/v1/site/>**
+(portal → `./edu/` and `./lab/`).
+
+Served by the Supabase Edge Function `site` (`supabase/functions/site/`),
+which fetches the static export in [`deploy/site/`](deploy/site/) from this
+repository's `main` branch (raw.githubusercontent.com, jsDelivr fallback) —
+verified live 2026-12-15 (portal, EDU parts with query, R&D compatibility
+with query, auth pages, CSS asset all HTTP 200 with correct asset prefixes).
+
+- Regenerate the payload: `npm run build:site` (builds both apps with
+  `NEXT_PUBLIC_BASE_PATH=/functions/v1/site/{edu,lab}` and assembles
+  `deploy/site/`), then commit — the function picks up `main` on next request.
+- GitHub Pages remains a fallback (`.github/workflows/deploy-pages.yml`,
+  manual trigger): enabling Pages via the current GitHub connection fails
+  with `403 Resource not accessible by integration`.
+- Supabase Auth is configured for this origin (`site_url` + callback
+  allow-list); sign-ups use auto-confirm because no SMTP provider is
+  configured — see roadmap Phase 2 follow-up.
+
 ## Status (honest)
 
-**Foundation: Tested.** Core engines have automated tests (61 passing), both
-apps build, Supabase schema + RLS verified live. Large parts of the master
-spec (3D builder, simulation runtime, instruments, hardware gateway, AI
-copilot, marketplace) are **not built yet** — see
+**Foundation: Tested; first public deployment live.** Core engines have
+automated tests (83 passing), both apps build and are served at the live URL
+above, Supabase schema + RLS verified live. Large parts of the master spec
+(3D builder, simulation runtime, instruments, hardware gateway, AI copilot,
+marketplace) are **not built yet** — see
 [`docs/product/roadmap.md`](docs/product/roadmap.md) and
 [`docs/engineering/quality-gates.md`](docs/engineering/quality-gates.md).
 
@@ -37,6 +59,10 @@ supabase/
   migrations/             Schema + RLS (applied to project hbzxcassmvuymkhihmgp)
   seed/                   Component seed SQL (mirrors TS seed)
   tests/                  RLS regression probes
+  functions/site/         Edge function serving deploy/site (live host)
+deploy/
+  site/                   Generated static payload (portal + edu + lab)
+packages/auth/            Supabase auth client shared by both apps
 docs/
   architecture/           ADR-001 monorepo · ADR-002 provenance · ADR-003 safety
   product/                Roadmap (phases 0–11 with evidence)
@@ -48,9 +74,10 @@ docs/
 
 ```bash
 npm ci
-npm test              # 61 unit tests across 7 packages
+npm test              # 83 unit tests across 7 packages + auth + edge function
 npm run typecheck     # strict TS across packages
-npm run build:apps    # build both product apps
+npm run build:apps    # build both product apps (local, no base path)
+npm run build:site    # build + assemble deploy/site (live payload)
 
 npm run dev -w @robotics/app-edu-simulator      # :3001
 npm run dev -w @robotics/app-advanced-rnd-lab   # :3002

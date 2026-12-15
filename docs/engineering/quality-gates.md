@@ -5,8 +5,8 @@ Verified · Production Ready. Evidence column is mandatory.
 
 | # | Acceptance criterion | Status | Evidence |
 |---|---|---|---|
-| 1 | Both products operate independently | **Tested** | Separate Next.js apps build & run (`npm run build -w @robotics/app-*`); distinct identity/nav/branding |
-| 2 | Shared identity & permission architecture | **Tested** | `shared-types` roles/tiers + Supabase RLS (7 tables, 22 policies, verified live 2026-12-15) |
+| 1 | Both products operate independently | **Verified** | Live: `/functions/v1/site/edu/` and `/functions/v1/site/lab/` serve distinct apps (fetch-verified 2026-12-15); separate builds + distinct identity/nav/branding |
+| 2 | Shared identity & permission architecture | **Tested** | `shared-types` roles/tiers + Supabase RLS (7 tables, 22 policies, verified live 2026-12-15); shared `@robotics/auth` client + auth pages live on both products |
 | 3 | Component catalog supports real metadata | **Tested** | `parts-catalog` tests (6) incl. required manufacturer/MPN validation |
 | 4 | Robot Builder assembles a functional model | **In Development** | Assembly model + validation tested (11 tests); 3D drag-and-drop not yet built |
 | 5 | Compatibility checks are traceable | **Tested** | `component-compatibility` tests (7): rule id + inputs + explanation + remediation |
@@ -28,12 +28,15 @@ Verified · Production Ready. Evidence column is mandatory.
 | 21 | Multi-robot monitoring works | **Planned** | Phase 5 |
 | 22 | AI-generated workflows inspectable & validated | **Tested** | NL compiler returns steps + assumptions; safety refusals tested |
 | 23 | RLS & tenant isolation pass tests | **Verified** | Live probes on `hbzxcassmvuymkhihmgp`: RLS on 7/7 tables, anon sees 0 rows, anon insert denied |
-| 24 | CI/CD operational | **Tested** | `.github/workflows/ci.yml` (typecheck, tests, app builds, migration gate) |
-| 25 | Critical security & safety tests pass | **Tested** | 61/61 unit tests green incl. safety-engine suite |
+| 24 | CI/CD operational | **Tested** | `.github/workflows/ci.yml` (typecheck, tests, app builds, migration gate); Pages deploy workflow kept manual (GitHub token lacks pages scope — 403) |
+| 25 | Critical security & safety tests pass | **Tested** | 83/83 unit tests green incl. safety-engine suite, auth client, and edge-function host |
 | 26 | Documentation matches implemented behavior | **Tested** | Roadmap + ADRs list only what code/DB prove |
 | 27 | No critical feature is a nonfunctional placeholder | **Tested** | Every `tested` row has automated tests or live probes behind it |
 
 ## Summary
 
-- **Verified:** 2 · **Tested:** 13 · **In Development:** 3 · **Planned:** 9
+- **Verified:** 2 · **Tested:** 11 · **In Development:** 1 · **Planned:** 13
 - No feature is claimed Production Ready in this iteration.
+- Live host (2026-12-15): <https://hbzxcassmvuymkhihmgp.supabase.co/functions/v1/site/> —
+  Edge Function `site` serving `deploy/site/` from `main`; portal, both
+  products (incl. query-string routes), auth pages, and assets fetch-verified.
