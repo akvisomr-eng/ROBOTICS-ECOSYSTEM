@@ -26,10 +26,10 @@ Verified · Production Ready. Evidence column is mandatory.
 | 19 | Physical deployment requires authorization | **Tested** | `safety-engine` tests (10): owner + validation + approval gate enforced |
 | 20 | Digital twin synchronizes devices | **Planned** | Phase 8/11 |
 | 21 | Multi-robot monitoring works | **Planned** | Phase 5 |
-| 22 | AI-generated workflows inspectable & validated | **Tested** | NL compiler returns steps + assumptions; safety refusals tested |
+| 22 | AI-generated workflows inspectable & validated | **Tested** | NL compiler returns steps + assumptions; safety refusals tested; `@robotics/ai-copilot` (26 tests): 8 modes route to real engines, every answer cites engine/rule/provenance, autonomous mode double-gated (entitlement + safety) and plan-only |
 | 23 | RLS & tenant isolation pass tests | **Verified** | Live probes on `hbzxcassmvuymkhihmgp`: RLS on 8/8 tables, anon sees 0 tenant rows (189 config rows by design), anon inserts denied — `ALL_PROBES_PASSED` 2026-12-15 |
 | 24 | CI/CD operational | **Tested** | `.github/workflows/ci.yml` (typecheck, tests, app builds, migration gate); Pages deploy workflow kept manual (GitHub token lacks pages scope — 403) |
-| 25 | Critical security & safety tests pass | **Tested** | 127/127 unit tests green incl. safety-engine, auth client, edge-function host, entitlements + SQL parity, simulation orchestrator |
+| 25 | Critical security & safety tests pass | **Tested** | 153/153 unit tests green incl. safety-engine, auth client, edge-function host, entitlements + SQL parity, simulation orchestrator, AI copilot gate chain |
 | 26 | Documentation matches implemented behavior | **Tested** | Roadmap + ADRs list only what code/DB prove |
 | 27 | No critical feature is a nonfunctional placeholder | **Tested** | Every `tested` row has automated tests or live probes behind it |
 

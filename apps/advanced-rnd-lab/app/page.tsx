@@ -21,6 +21,12 @@ const MODULES = [
     status: "tested",
   },
   {
+    href: "/copilot",
+    title: "AI Engineering Copilot",
+    desc: "8-mode explainable copilot: engine-backed answers, provenance-tagged knowledge, permission-gated plan-only autonomous mode.",
+    status: "tested",
+  },
+  {
     href: "#",
     title: "Real-Time Laboratory",
     desc: "Virtual/physical/hybrid instrument modes with provenance-tagged readings and recording.",

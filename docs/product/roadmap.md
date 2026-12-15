@@ -61,8 +61,20 @@ Nothing is marked complete without evidence.
 - ✅ 9 templates spanning L0–L8 with safety constraints and test cases.
 - ✅ Natural-language compiler → inspectable steps; safety bypass refused;
   out-of-range parameters rejected; deployment gated.
-- ⏳ AI copilot service (Teach/Design/Build/Code/Debug/Test/Research modes),
-  RAG over knowledge graph, approval-gated autonomous mode.
+- ✅ `@robotics/ai-copilot` (2026-12-15): 8 modes — teach, design, build,
+  code, debug, test, research, autonomous — each routed to a real engine
+  (compatibility, builder/BOM, NL compiler, validation, entitlements,
+  safety-engine) with provenance-tagged curated knowledge; every response
+  declares inputs + assumptions + confidence (derived | insufficient_data);
+  autonomous mode is double-gated (entitlement `ai.autonomous` +
+  `safety-engine.run_autonomous_engineering`) and **plan-only** — execution
+  always blocked in this build. Live at `/lab/copilot/`.
+- ⚠️ Spec discrepancy: the spec mandates 9 copilot modes; the repository
+  evidences 7 named modes + autonomous (8 total). The 9th mode name does not
+  appear anywhere in code or history — shipped 8 and recorded the gap rather
+  than inventing a mode.
+- ⏳ RAG over the knowledge graph (knowledge-graph phase), LLM-backed
+  generation (requires explicit owner approval: provider + cost + alternatives).
 
 ## Phase 5 — Simulation & Real-Time Lab — **In Development**
 
