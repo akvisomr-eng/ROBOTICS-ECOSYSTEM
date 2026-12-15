@@ -189,7 +189,7 @@ export const dict = defineDict({
 
     // 3D simulation lab panel
     "sim3d.title": "3D Simulation Lab",
-    "sim3d.lead": "Simulated bench — a wireframe projection of the reference build, live simulated telemetry and a fault-diagnosis drill. No component here is hard real-time hardware: every value is generated in the browser and labeled simulated.",
+    "sim3d.lead": "Simulated bench — a photorealistic 3D render of the reference build, live simulated telemetry and a fault-diagnosis drill. No component here is hard real-time hardware: every value is generated in the browser and labeled simulated.",
     "sim3d.render": "3D render — simulated",
     "sim3d.autoRotate": "Auto-rotate",
     "sim3d.stop": "Stop",
@@ -455,7 +455,7 @@ export const dict = defineDict({
 
     // 3D simulation lab panel
     "sim3d.title": "Lab Simulasi 3D",
-    "sim3d.lead": "Bench simulasi — proyeksi wireframe dari build referensi, stream telemetri simulasi langsung, dan drill diagnosis kesalahan. Tidak ada komponen yang hard real-time: semua nilai dibuat di browser dan diberi label simulasi.",
+    "sim3d.lead": "Bench simulasi — render 3D fotorealistik dari build referensi, stream telemetri simulasi langsung, dan drill diagnosis kesalahan. Tidak ada komponen yang hard real-time: semua nilai dibuat di browser dan diberi label simulasi.",
     "sim3d.render": "Render 3D — simulasi",
     "sim3d.autoRotate": "Rotasi otomatis",
     "sim3d.stop": "Berhenti",
