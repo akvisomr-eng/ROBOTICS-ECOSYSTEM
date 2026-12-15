@@ -1,0 +1,90 @@
+# Implementation Roadmap
+
+Phases map to the master specification (§24). Status vocabulary:
+`Planned · In Development · Implemented · Tested · Verified · Production Ready`.
+Nothing is marked complete without evidence.
+
+## Phase 0 — Audit & feasibility — **Verified** (2026-12-15)
+
+- Repository audited: empty at `085a796` (README only).
+- Toolchain baseline: Node 22, npm 10, TypeScript 5.7, Vitest 2, Next.js 15.
+- Supabase project `hbzxcassmvuymkhihmgp` (ap-northeast-1, Postgres 17) healthy.
+- ADRs 001–003 recorded (monorepo, provenance, safety gates).
+
+## Phase 1 — Ecosystem foundation — **Tested**
+
+- ✅ Shared identity/permission types (`@robotics/shared-types`).
+- ✅ Supabase migration `0001_foundation`: profiles, organizations,
+  org_members, projects, components, assemblies, audit_logs.
+- ✅ RLS enabled on all 7 tables; 22 policies verified live; anon access
+  probe returned 0 rows and denied inserts (see `supabase/tests/`).
+- ✅ Audit log append-only (no update/delete policies).
+- ⏳ Supabase Auth integration in the apps (sign-in UI) — next.
+- ⏳ Entitlements/tiers enforcement middleware — next.
+
+## Phase 2 — Global Parts Universe — **In Development**
+
+- ✅ Component schema with provenance (verified / manufacturer / distributor /
+  community / estimated / unknown).
+- ✅ In-memory catalog + search + validation (10 seed components).
+- ✅ DB-backed `components` table + seed SQL mirroring TS seed.
+- ✅ Compatibility engine: 7 rules, traceable findings, worst-status wins.
+- ⏳ Datasheet ingestion, distributor connectors (Mouser API etc.),
+  User Component Studio upload pipeline.
+
+## Phase 3 — Robot Builder — **In Development**
+
+- ✅ Assembly model (components, joints, nets) + validation
+  (dangling joints/nets, duplicates, floating parts, joint limits).
+- ✅ Automatic BOM from assembly data; honest null totals; CSV export.
+- ⏳ 3D viewport, drag-and-drop, snap-to-connector, cable routing,
+  exploded view, collaborative editing (needs geometry engine).
+
+## Phase 4 — Command Library & AI Copilot — **In Development**
+
+- ✅ 9 templates spanning L0–L8 with safety constraints and test cases.
+- ✅ Natural-language compiler → inspectable steps; safety bypass refused;
+  out-of-range parameters rejected; deployment gated.
+- ⏳ AI copilot service (Teach/Design/Build/Code/Debug/Test/Research modes),
+  RAG over knowledge graph, approval-gated autonomous mode.
+
+## Phase 5 — Simulation & Real-Time Lab — **Planned**
+
+- ✅ `@robotics/telemetry-engine`: channels, stats, dropped-sample detection,
+  origin tracking, CSV export with provenance columns.
+- ⏳ Simulation orchestrator + engine adapters (MuJoCo/Gazebo/Rapier/Drake…),
+  instrument implementations, WebSocket streaming (no DB polling).
+
+## Phase 6 — Robotics EDU Simulator — **In Development**
+
+- ✅ App shell with distinct identity (`apps/edu-simulator`).
+- ✅ Dashboard, curriculum matrix L0–L8, Parts Lab, Command Lab.
+- ⏳ LMS: classrooms, assignments, exams, rubrics, portfolios, AI tutor.
+
+## Phase 7 — Advanced R&D Lab — **In Development**
+
+- ✅ App shell with distinct identity (`apps/advanced-rnd-lab`).
+- ✅ Compatibility workspace, Assembly & BOM workspace.
+- ⏳ CAD/CAE integration, physics analysis, research workflows, benchmarking.
+
+## Phase 8 — Physical Hardware — **Planned**
+
+- ✅ Safety engine contract for device authorization + approval gates.
+- ⏳ Hardware Gateway (discovery, drivers, firmware toolchain, OTA, rollback).
+
+## Phase 9 — Physical AI — **Planned**
+
+- ⏳ VLA/RL/sim-to-real adapters, model registry, datasets.
+
+## Phase 10 — Marketplace & Enterprise — **Planned**
+
+- ⏳ Multi-tenancy enforcement UI, SSO, quotas, marketplace.
+
+## Phase 11 — Global Expansion — **Planned**
+
+- ⏳ i18n, partner integrations, additional robot domains.
+
+## CI/CD
+
+- ✅ GitHub Actions: typecheck + unit tests + both app builds + migration
+  sanity gate (every migration must enable RLS).

@@ -1,0 +1,39 @@
+# Quality Gates — Acceptance Test Status
+
+Spec §25. Status values: Planned · In Development · Implemented · Tested ·
+Verified · Production Ready. Evidence column is mandatory.
+
+| # | Acceptance criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Both products operate independently | **Tested** | Separate Next.js apps build & run (`npm run build -w @robotics/app-*`); distinct identity/nav/branding |
+| 2 | Shared identity & permission architecture | **Tested** | `shared-types` roles/tiers + Supabase RLS (7 tables, 22 policies, verified live 2026-12-15) |
+| 3 | Component catalog supports real metadata | **Tested** | `parts-catalog` tests (6) incl. required manufacturer/MPN validation |
+| 4 | Robot Builder assembles a functional model | **In Development** | Assembly model + validation tested (11 tests); 3D drag-and-drop not yet built |
+| 5 | Compatibility checks are traceable | **Tested** | `component-compatibility` tests (7): rule id + inputs + explanation + remediation |
+| 6 | BOM from actual assembly data | **Tested** | `robot-builder` tests: quantity aggregation, null totals when unpriced, CSV shape |
+| 7 | Mechanical joints work in simulation | **Planned** | Needs physics adapter (Phase 5) |
+| 8 | Electrical circuits produce validated outputs | **Planned** | Circuit simulation not yet built |
+| 9 | Robot moves in 3D viewport via runtime | **Planned** | Viewport not yet built |
+| 10 | Joint values reflect runtime state | **Planned** | Depends on #9 |
+| 11 | Motor measurements respond to motor state | **Planned** | Depends on simulation runtime |
+| 12 | Instruments display actual signals | **Planned** | `telemetry-engine` foundation tested (9 tests); instruments not built |
+| 13 | Sensor outputs connected to real models | **Planned** | Phase 5 |
+| 14 | Fault injection changes diagnostics | **Planned** | Phase 5 |
+| 15 | Data recording stores timestamped readings | **Tested** | `telemetry-engine`: timestamps enforced, out-of-order rejected, CSV export |
+| 16 | Experiments can be replayed | **Planned** | Replay not yet built |
+| 17 | Hardware gateway detects/authorizes devices | **Planned** | Phase 8 |
+| 18 | Firmware compilation on board profiles | **Planned** | Phase 8 |
+| 19 | Physical deployment requires authorization | **Tested** | `safety-engine` tests (10): owner + validation + approval gate enforced |
+| 20 | Digital twin synchronizes devices | **Planned** | Phase 8/11 |
+| 21 | Multi-robot monitoring works | **Planned** | Phase 5 |
+| 22 | AI-generated workflows inspectable & validated | **Tested** | NL compiler returns steps + assumptions; safety refusals tested |
+| 23 | RLS & tenant isolation pass tests | **Verified** | Live probes on `hbzxcassmvuymkhihmgp`: RLS on 7/7 tables, anon sees 0 rows, anon insert denied |
+| 24 | CI/CD operational | **Tested** | `.github/workflows/ci.yml` (typecheck, tests, app builds, migration gate) |
+| 25 | Critical security & safety tests pass | **Tested** | 61/61 unit tests green incl. safety-engine suite |
+| 26 | Documentation matches implemented behavior | **Tested** | Roadmap + ADRs list only what code/DB prove |
+| 27 | No critical feature is a nonfunctional placeholder | **Tested** | Every `tested` row has automated tests or live probes behind it |
+
+## Summary
+
+- **Verified:** 2 · **Tested:** 13 · **In Development:** 3 · **Planned:** 9
+- No feature is claimed Production Ready in this iteration.

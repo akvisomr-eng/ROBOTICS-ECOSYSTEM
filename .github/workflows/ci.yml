@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+
+jobs:
+  core:
+    name: Typecheck & unit tests (core packages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck packages
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+
+  apps:
+    name: Build product apps
+    runs-on: ubuntu-latest
+    needs: core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build EDU Simulator
+        run: npm run build -w @robotics/app-edu-simulator
+      - name: Build Advanced R&D Lab
+        run: npm run build -w @robotics/app-advanced-rnd-lab
+
+  sql-lint:
+    name: Migration sanity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every migration file must be non-empty and RLS-enabled
+        run: |
+          set -euo pipefail
+          for f in supabase/migrations/*.sql; do
+            test -s "$f"
+            grep -q "enable row level security" "$f" || { echo "missing RLS in $f"; exit 1; }
+          done
+          echo "migrations OK"

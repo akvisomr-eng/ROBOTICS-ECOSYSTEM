@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "outDir": "dist-types",
+    "baseUrl": ".",
+    "paths": {
+      "@robotics/shared-types": ["packages/shared-types/src/index.ts"],
+      "@robotics/robotics-core": ["packages/robotics-core/src/index.ts"],
+      "@robotics/parts-catalog": ["packages/parts-catalog/src/index.ts"],
+      "@robotics/component-compatibility": ["packages/component-compatibility/src/index.ts"],
+      "@robotics/robot-builder": ["packages/robot-builder/src/index.ts"],
+      "@robotics/command-library": ["packages/command-library/src/index.ts"],
+      "@robotics/telemetry-engine": ["packages/telemetry-engine/src/index.ts"],
+      "@robotics/safety-engine": ["packages/safety-engine/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src/**/*.ts", "packages/*/tests/**/*.ts"],
+  "exclude": ["node_modules", "**/dist/**", "apps/**"]
+}
