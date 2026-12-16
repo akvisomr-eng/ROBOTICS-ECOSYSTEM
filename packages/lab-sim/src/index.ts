@@ -346,3 +346,74 @@ export function diagnoseFault(frame: SimReading, picked: FaultId): {
       : `Not that one — the active fault is ${FAULT_LABELS[frame.fault]}. ${reason}`,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Assembly Studio — schematic 3D layout of a user-built assembly (deterministic).
+// ---------------------------------------------------------------------------
+
+/** One placed part on the Studio build sheet. */
+export interface SchematicPlacement {
+  /** Role slot of the part (board / driver / motor / sensor / power / mobility / chassis / other). */
+  slot: string;
+  /** Human label (part name) used for the box label. */
+  label: string;
+}
+
+const SCHEMATIC_BOX: Record<string, { center: Vec3; size: Vec3; color: string }> = {
+  board: { center: { x: -1.25, y: 0.95, z: 0.62 }, size: { x: 0.95, y: 0.16, z: 0.8 }, color: "#38bdf8" },
+  driver: { center: { x: 1.35, y: 0.72, z: 0.42 }, size: { x: 0.9, y: 0.26, z: 0.6 }, color: "#34d399" },
+  motor: { center: { x: 0, y: 0.05, z: -0.15 }, size: { x: 0.72, y: 0.52, z: 0.72 }, color: "#f472b6" },
+  sensor: { center: { x: 1.15, y: 0.55, z: 0.35 }, size: { x: 0.55, y: 0.36, z: 0.45 }, color: "#a78bfa" },
+  power: { center: { x: 0, y: 0.85, z: -0.78 }, size: { x: 2.3, y: 0.7, z: 1.45 }, color: "#f59e0b" },
+  mobility: { center: { x: 0, y: -0.6, z: 0.4 }, size: { x: 0.45, y: 1.15, z: 1.35 }, color: "#94a3b8" },
+  chassis: { center: { x: 0, y: 0.1, z: 0 }, size: { x: 4.4, y: 0.8, z: 3.2 }, color: "#2dd4bf" },
+  other: { center: { x: 0, y: 0.6, z: -0.95 }, size: { x: 0.9, y: 0.32, z: 0.9 }, color: "#94a3b8" },
+};
+
+/**
+ * Derive the schematic 3D box layout for a Studio assembly.
+ *
+ * Honesty contract: this is a SCHEMATIC layout for visual feedback — positions
+ * and sizes are documented schematic-style, NOT to scale, NOT a CAD model.
+ * Pure + deterministic; no randomness.
+ *
+ * - Motors/wheels alternate left/right rows by placement index.
+ * - Sensors spread along +z.
+ * - Boards stack vertically by index.
+ */
+export function schematicBoxesForAssembly(placements: SchematicPlacement[]): {
+  model: WireModel;
+} {
+  const perSlot = new Map<string, number>();
+  const boxes: Box[] = [];
+  for (const p of placements) {
+    const idx = perSlot.get(p.slot) ?? 0;
+    perSlot.set(p.slot, idx + 1);
+    const spec = SCHEMATIC_BOX[p.slot] ?? SCHEMATIC_BOX.other;
+    let center = { ...spec.center };
+    if (p.slot === "motor" || p.slot === "mobility") {
+      // alternate left/right rows
+      center.x = idx % 2 === 0 ? -1.35 : 1.35;
+    } else if (p.slot === "sensor") {
+      center.x = spec.center.x + idx * 0.62;
+    } else if (p.slot === "board") {
+      center.x = spec.center.x + idx * 1.05;
+      center.y = spec.center.y + idx * 0.32;
+    } else {
+      center.x = spec.center.x + idx * 1.05;
+    }
+    boxes.push({
+      id: `${p.slot}-${idx}`,
+      label: p.label,
+      center,
+      size: { ...spec.size },
+      color: spec.color,
+    });
+  }
+  return {
+    model: {
+      name: "Studio Build (schematic)",
+      boxes,
+    },
+  };
+}

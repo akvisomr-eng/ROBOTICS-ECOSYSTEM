@@ -8,6 +8,7 @@ const NAV = [
   { href: "/", key: "nav.workspace" },
   { href: "/compatibility", key: "nav.compatibility" },
   { href: "/assembly", key: "nav.assembly" },
+  { href: "/assembly/studio", key: "nav.studio" },
   { href: "/simulation", key: "nav.simulation" },
   { href: "/copilot", key: "nav.copilot" },
 ] as const;

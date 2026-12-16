@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     "@robotics/parts-catalog",
     "@robotics/component-compatibility",
     "@robotics/robot-builder",
+    "@robotics/lab-sim",
+    "@robotics/board-scripts",
     "@robotics/command-library",
     "@robotics/auth",
     "@robotics/simulation-orchestrator",

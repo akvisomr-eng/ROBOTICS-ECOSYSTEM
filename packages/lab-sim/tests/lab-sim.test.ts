@@ -9,6 +9,7 @@ import {
   diagnoseFault,
   FAULT_IDS,
   REFERENCE_ASSEMBLY_3D,
+  schematicBoxesForAssembly,
 } from "@robotics/lab-sim";
 
 // seeded rng for determinism
@@ -108,5 +109,49 @@ describe("readings", () => {
     expect(FAULT_IDS).toContain("stalled-motor");
     expect(FAULT_IDS).toContain("overheating");
     expect(FAULT_IDS.length).toBe(5);
+  });
+});
+
+describe("schematicBoxesForAssembly", () => {
+  it("creates one schematic box per placement, deterministic", () => {
+    const a = schematicBoxesForAssembly([
+      { slot: "board", label: "ESP32" },
+      { slot: "motor", label: "Motor L" },
+      { slot: "motor", label: "Motor R" },
+      { slot: "power", label: "LiPo" },
+      { slot: "sensor", label: "IMU" },
+    ]);
+    const b = schematicBoxesForAssembly([
+      { slot: "board", label: "ESP32" },
+      { slot: "motor", label: "Motor L" },
+      { slot: "motor", label: "Motor R" },
+      { slot: "power", label: "LiPo" },
+      { slot: "sensor", label: "IMU" },
+    ]);
+    expect(a.model.boxes.length).toBe(5);
+    expect(a).toEqual(b);
+  });
+
+  it("alternates motor boxes left/right", () => {
+    const { model } = schematicBoxesForAssembly([
+      { slot: "motor", label: "M1" },
+      { slot: "motor", label: "M2" },
+    ]);
+    const m0 = model.boxes.find((b) => b.label === "M1")!;
+    const m1 = model.boxes.find((b) => b.label === "M2")!;
+    expect(m0.center.x).toBeLessThan(0);
+    expect(m1.center.x).toBeGreaterThan(0);
+  });
+
+  it("always labels boxes and includes a base-adjacent layout", () => {
+    const { model } = schematicBoxesForAssembly([
+      { slot: "chassis", label: "Chassis" },
+      { slot: "board", label: "ESP32" },
+    ]);
+    expect(model.name.length).toBeGreaterThan(0);
+    for (const box of model.boxes) {
+      expect(box.label.length).toBeGreaterThan(0);
+      expect(box.size.x).toBeGreaterThan(0);
+    }
   });
 });

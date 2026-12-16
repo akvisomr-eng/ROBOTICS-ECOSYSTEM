@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * Photorealistic 3D render of the reference build.
+ * Photorealistic 3D render — parameterized.
+ *
+ * Default (no `boxes` prop): the reference build, exactly like before.
+ * With `boxes`: the scene is re-built from the supplied schematic layout
+ * (Assembly Studio) without remounting the renderer.
  *
  * Honesty contract (standing rules): this is a SIMULATED 3D visualization.
- * The geometry and layout come from the reference build's wireframe spec
- * (packages/lab-sim); materials, lighting and shadows are illustrative.
- * It is NOT a CAD kernel, NOT a physics engine, NOT measured geometry.
- * No sensor data — every value stays in synthetic, seeded-sim territory.
- *
- * Rendering stack: Three.js (open source, MIT). Client-only, no SSR, no
- * network assets (the environment map is generated procedurally).
+ * The geometry is illustrative/schematic; Materials, lighting and shadows
+ * are illustrative. It is NOT a CAD kernel, NOT a physics engine, NOT
+ * measured geometry. No sensor data.
  */
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -30,36 +30,48 @@ const PRESET_VIEWS = [
 const DEFAULT_POS = { x: 4.9, y: 3.4, z: 5.9 } as const;
 
 function materialFor(id: string, color: string): THREE.MeshStandardMaterial {
+  const prefix = id.split("-")[0];
   const base = new THREE.MeshStandardMaterial({
     color,
     roughness: 0.55,
     metalness: 0.35,
   });
-  switch (id) {
+  switch (prefix) {
     case "chassis":
       base.roughness = 0.32;
       base.metalness = 0.72;
       break;
     case "battery":
+    case "power":
       base.roughness = 0.48;
       base.metalness = 0.18;
       break;
     case "esp32":
+    case "board":
       base.roughness = 0.42;
       base.metalness = 0.28;
       break;
     case "motors":
+    case "motor":
       base.roughness = 0.38;
       base.metalness = 0.62;
       break;
-    case "wheel-left":
-    case "wheel-right":
+    case "wheel":
+    case "mobility":
       base.roughness = 0.92;
       base.metalness = 0.02;
       break;
     case "camera":
       base.roughness = 0.16;
       base.metalness = 0.55;
+      break;
+    case "driver":
+      base.roughness = 0.4;
+      base.metalness = 0.55;
+      break;
+    case "sensor":
+      base.roughness = 0.2;
+      base.metalness = 0.6;
       break;
     default:
       break;
@@ -78,16 +90,24 @@ function createBoxMesh(box: Box): THREE.Mesh {
   return mesh;
 }
 
+function disposeBoxMesh(mesh: THREE.Mesh) {
+  mesh.geometry.dispose();
+  const m = mesh.material as THREE.Material | THREE.Material[];
+  if (Array.isArray(m)) m.forEach((x) => x.dispose());
+  else m?.dispose();
+}
+
 interface SceneCtx {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
+  boxesGroup: THREE.Group;
   cleanup: () => void;
 }
 
 /** Builds and starts the scene. On any failure returns null (whole scene disposed). */
-function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | null {
+function buildScene(container: HTMLDivElement, autoRotate: boolean): (SceneCtx & { rebuildBoxes: (boxes: Box[]) => void }) | null {
   let disposed = false;
   let renderer: THREE.WebGLRenderer | null = null;
   let scene: THREE.Scene | null = null;
@@ -95,6 +115,7 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | 
   let controls: OrbitControls | null = null;
   let observer: ResizeObserver | null = null;
   let raf = 0;
+  const boxesGroup = new THREE.Group();
 
   const cleanup = () => {
     if (disposed) return;
@@ -102,8 +123,12 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | 
     cancelAnimationFrame(raf);
     observer?.disconnect();
     controls?.dispose();
+    boxesGroup.traverse((o) => {
+      if (o instanceof THREE.Mesh) disposeBoxMesh(o);
+    });
     scene?.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
+      if (o instanceof THREE.Mesh && o.parent !== boxesGroup) {
+        // dispose non-box meshes (ground, shadow) — boxes already handled above
         o.geometry.dispose();
         const m = o.material as THREE.Material | THREE.Material[];
         if (Array.isArray(m)) m.forEach((x) => x.dispose());
@@ -145,7 +170,6 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | 
   scene.background = new THREE.Color(0x0b1424);
   scene.fog = new THREE.Fog(0x0b1424, 16, 42);
 
-  // environment reflections are optional — never fatal
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -193,9 +217,7 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | 
   contactShadow.position.y = -1.4;
   scene.add(contactShadow);
 
-  for (const box of REFERENCE_ASSEMBLY_3D.boxes) {
-    scene.add(createBoxMesh(box));
-  }
+  scene.add(boxesGroup);
 
   try {
     camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
@@ -210,7 +232,7 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | 
   controls.dampingFactor = 0.07;
   controls.minDistance = 4.2;
   controls.maxDistance = 24;
-  controls.maxPolarAngle = 1.48; // never under the floor
+  controls.maxPolarAngle = 1.48;
   controls.autoRotate = autoRotate;
   controls.autoRotateSpeed = 1.35;
 
@@ -238,21 +260,39 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): SceneCtx | 
   };
   animate();
 
-  return { renderer, scene, camera, controls, cleanup };
+  const rebuildBoxes = (boxes: Box[]) => {
+    if (disposed) return;
+    // dispose + remove previous boxes
+    for (const child of [...boxesGroup.children]) {
+      boxesGroup.remove(child);
+      if (child instanceof THREE.Mesh) disposeBoxMesh(child);
+    }
+    for (const box of boxes) {
+      boxesGroup.add(createBoxMesh(box));
+    }
+  };
+
+  return { renderer, scene, camera, controls, boxesGroup, rebuildBoxes, cleanup };
 }
 
 export default function PhotoSimView({
+  boxes = REFERENCE_ASSEMBLY_3D.boxes,
+  ariaLabel,
+  autoRotate = true,
   onWebGLFailure,
 }: {
+  boxes?: Box[];
+  ariaLabel?: string;
+  autoRotate?: boolean;
   onWebGLFailure?: () => void;
 }) {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotateEnabled, setAutoRotateEnabled] = useState(autoRotate);
   const [failed, setFailed] = useState(false);
-  const autoRef = useRef(autoRotate);
-  autoRef.current = autoRotate;
-  const ctxRef = useRef<SceneCtx | null>(null);
+  const autoRef = useRef(autoRotateEnabled);
+  autoRef.current = autoRotateEnabled;
+  const ctxRef = useRef<(SceneCtx & { rebuildBoxes: (boxes: Box[]) => void }) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -268,11 +308,15 @@ export default function PhotoSimView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // keep autoRotate in sync (no remount)
   useEffect(() => {
     const ctx = ctxRef.current;
-    if (ctx) ctx.controls.autoRotate = autoRotate;
-  }, [autoRotate]);
+    if (ctx) ctx.rebuildBoxes(boxes);
+  }, [boxes]);
+
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (ctx) ctx.controls.autoRotate = autoRotateEnabled;
+  }, [autoRotateEnabled]);
 
   if (failed) return null;
 
@@ -299,7 +343,7 @@ export default function PhotoSimView({
         ref={containerRef}
         className="photo-sim-canvas"
         role="img"
-        aria-label={t("sim3d.render")}
+        aria-label={ariaLabel ?? t("sim3d.render")}
       />
       <div className="photo-sim-controls">
         {PRESET_VIEWS.map((p, i) => (
@@ -307,8 +351,8 @@ export default function PhotoSimView({
             {t(`sim3d.preset.${p.key}`)}
           </button>
         ))}
-        <button type="button" aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)}>
-          {autoRotate ? t("sim3d.stop") : t("sim3d.autoRotate")}
+        <button type="button" aria-pressed={autoRotateEnabled} onClick={() => setAutoRotateEnabled((v) => !v)}>
+          {autoRotateEnabled ? t("sim3d.stop") : t("sim3d.autoRotate")}
         </button>
         <button type="button" onClick={reset} aria-label={t("sim3d.reset")}>
           {t("sim3d.reset")}
