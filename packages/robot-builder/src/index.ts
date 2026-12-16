@@ -13,6 +13,10 @@ import type {
   BillOfMaterials,
   BomLine,
   Component,
+  PartCategory,
+  ElectricalNet,
+  MechanicalJoint,
+  PlacedComponent,
 } from "@robotics/shared-types";
 import { PartsCatalog } from "@robotics/parts-catalog";
 import { RoboticsError } from "@robotics/robotics-core";
@@ -206,4 +210,198 @@ export function bomToCsv(bom: BillOfMaterials): string {
 
 function csvEscape(v: string): string {
   return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+// ---------------------------------------------------------------------------
+// Assembly Studio — placement-derived assembly construction (deterministic).
+// ---------------------------------------------------------------------------
+
+/** Role slot a catalog category lands in on the Assembly Studio build sheet. */
+export type StudioSlot =
+  | "board"      // control board (dev_boards / compute) — the script-running part
+  | "driver"     // motor controllers / drivers
+  | "motor"      // motors & actuators
+  | "sensor"     // rangefinders, inertial / position sensors, cameras, force sensors, safety
+  | "power"      // power systems (battery, regulators)
+  | "mobility"   // wheels, tracks
+  | "chassis"    // mechanical frames
+  | "other";     // everything else (transmission, fasteners, interconnects, …)
+
+const SLOT_BY_CATEGORY: Record<PartCategory, StudioSlot> = {
+  dev_boards: "board",
+  compute: "board",
+  motor_controllers: "driver",
+  motors: "motor",
+  actuators: "motor",
+  rangefinders: "sensor",
+  inertial_sensors: "sensor",
+  position_sensors: "sensor",
+  cameras: "sensor",
+  force_environment_sensors: "sensor",
+  safety_systems: "sensor",
+  power_systems: "power",
+  mobility: "mobility",
+  mechanical_frames: "chassis",
+  transmission: "other",
+  fasteners: "other",
+  passives_semiconductors: "other",
+  pcb_interconnect: "other",
+  communication: "other",
+  pneumatics: "other",
+  hydraulics: "other",
+  end_effectors: "other",
+  industrial_robotics: "other",
+  humanoid_components: "other",
+  quadruped_components: "other",
+  aerial_underwater: "other",
+  soft_robotics: "other",
+  manufacturing_equipment: "other",
+  lab_instruments: "other",
+  maintenance_tools: "other",
+};
+
+export function studioSlotForCategory(category: PartCategory): StudioSlot {
+  return SLOT_BY_CATEGORY[category] ?? "other";
+}
+
+export interface StudioPlacement {
+  instanceId: string;
+  componentId: string;
+}
+
+/** Deterministic schematic placement map (documented, NOT to scale). */
+const SLOT_POSITION_MM: Record<StudioSlot, { x: number; y: number; z: number }> = {
+  board: { x: 0, y: -10, z: 18 },
+  driver: { x: -60, y: 0, z: 14 },
+  motor: { x: 70, y: 0, z: 16 },
+  sensor: { x: 0, y: 70, z: 16 },
+  power: { x: 0, y: -80, z: 8 },
+  mobility: { x: 70, y: -20, z: 5 },
+  chassis: { x: 0, y: 0, z: 4 },
+  other: { x: -60, y: 60, z: 12 },
+};
+
+function schematicPosition(slot: StudioSlot, indexInSlot: number): { x: number; y: number; z: number } {
+  const base = SLOT_POSITION_MM[slot];
+  const spread = indexInSlot * 26;
+  if (slot === "motor" || slot === "mobility") {
+    // alternate left/right rows
+    return { x: base.x * (indexInSlot % 2 === 0 ? 1 : -1), y: base.y, z: base.z };
+  }
+  return { x: base.x + spread, y: base.y, z: base.z };
+}
+
+/**
+ * Derive a full Assembly from user placements on the build sheet. Pure + deterministic.
+ *
+ * - Positions are schematic-only (documented grid, not to scale): this is a
+ *   validation + BOM model, not a CAD model.
+ * - Joints attach every non-board component to the first placed board (or to
+ *   the first component when no board is placed yet) so validation can flag
+ *   floating parts.
+ * - Nets come from the placed roles:
+ *     POWER net: board + power + drivers (nominal voltage = battery datasheet
+ *       voltage max — derived, honestly labelled as a draft).
+ *     BUS net: board + sensors (voltage left null — verify against the board's
+ *       actual bus level).
+ */
+export function buildStudioAssembly(opts: {
+  placements: StudioPlacement[];
+  catalog: PartsCatalog;
+  revision?: number;
+  name?: string;
+  robotType?: string;
+}): Assembly {
+  const { placements, catalog } = opts;
+  const revision = opts.revision ?? 1;
+  const name = opts.name ?? "Studio Build";
+  const robotType = opts.robotType ?? "studio_build";
+
+  const firstBoard = placements.find((p) => {
+    const c = catalog.get(p.componentId);
+    return c && studioSlotForCategory(c.metadata.category) === "board";
+  });
+  const boardInstanceId = firstBoard?.instanceId ?? placements[0]?.instanceId;
+
+  const counters = new Map<string, number>();
+  const components: PlacedComponent[] = [];
+  for (const p of placements) {
+    const c = catalog.get(p.componentId);
+    if (!c) continue;
+    const slot = studioSlotForCategory(c.metadata.category);
+    const idx = counters.get(slot) ?? 0;
+    counters.set(slot, idx + 1);
+    const pos = schematicPosition(slot, idx);
+    components.push({
+      instanceId: p.instanceId,
+      componentId: p.componentId,
+      positionMm: { x: pos.x, y: pos.y, z: pos.z },
+      rotationDeg: { roll: 0, pitch: 0, yaw: 0 },
+    });
+  }
+
+  const joints: MechanicalJoint[] = [];
+  const parent = boardInstanceId;
+  for (const pc of components) {
+    if (boardInstanceId && pc.instanceId === boardInstanceId) continue;
+    if (!parent || pc.instanceId === parent) continue;
+    joints.push({
+      id: `j-${parent}-${pc.instanceId}`,
+      kind: "rigid",
+      parentInstanceId: parent,
+      childInstanceId: pc.instanceId,
+    });
+  }
+
+  const nets: ElectricalNet[] = [];
+  const powerParts = placements
+    .map((p) => ({ p, c: catalog.get(p.componentId) }))
+    .filter(({ c }) => c && studioSlotForCategory(c.metadata.category) === "power");
+  const boardMembers = placements.filter((p) => {
+    const c = catalog.get(p.componentId);
+    return c && studioSlotForCategory(c.metadata.category) === "board";
+  });
+  const driverMembers = placements.filter((p) => {
+    const c = catalog.get(p.componentId);
+    return c && studioSlotForCategory(c.metadata.category) === "driver";
+  });
+  if (powerParts.length > 0 || boardMembers.length > 0) {
+    const battery = powerParts[0]?.c;
+    const members = [
+      ...boardMembers.map((p) => p.instanceId),
+      ...powerParts.map(({ p }) => p.instanceId),
+      ...driverMembers.map((p) => p.instanceId),
+    ];
+    if (members.length >= 2) {
+      nets.push({
+        id: "net-power",
+        name: `POWER${battery?.electrical?.voltageMax ? `_${battery.electrical.voltageMax.toFixed(1)}V` : ""}`,
+        memberInstanceIds: members,
+        nominalVoltageV: battery?.electrical?.voltageMax ?? null,
+      });
+    }
+  }
+  const sensorMembers = placements.filter((p) => {
+    const c = catalog.get(p.componentId);
+    return c && studioSlotForCategory(c.metadata.category) === "sensor";
+  });
+  if (boardMembers.length > 0 && sensorMembers.length > 0) {
+    nets.push({
+      id: "net-bus",
+      name: "BUS_I2C",
+      memberInstanceIds: [...boardMembers.map((p) => p.instanceId), ...sensorMembers.map((p) => p.instanceId)],
+      // honest: verify the bus voltage against the board + sensor datasheets
+      nominalVoltageV: null,
+    });
+  }
+
+  return {
+    id: "asm_studio_build",
+    name,
+    robotType,
+    revision,
+    components,
+    joints,
+    nets,
+  };
 }
