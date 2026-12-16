@@ -66,6 +66,10 @@ export default function AssemblyStudioPage() {
   const placementSerial = useRef(0);
   const [dragTarget, setDragTarget] = useState<StudioSlot | null>(null);
   const [webglFailure, setWebglFailure] = useState(false);
+  const [simRunning, setSimRunning] = useState(false);
+  const [simMessage, setSimMessage] = useState("");
+  const [clawValue, setClawValue] = useState(50);
+  const [overviewOpen, setOverviewOpen] = useState(true);
   const supportedBoards = useMemo(() => boardsWithScriptSupport(catalog), []);
 
   const allParts = useMemo(() => catalog.search().sort((a, b) => a.name.localeCompare(b.name)), []);
@@ -191,6 +195,90 @@ export default function AssemblyStudioPage() {
         <span className="badge">DETERMINISTIC · NO LLM</span>
       </header>
 
+      <section className="studio-overview" aria-labelledby="studio-overview-title">
+        <button className="studio-overview-toggle" type="button" aria-expanded={overviewOpen} onClick={() => setOverviewOpen((open) => !open)}>
+          <span><span className="eyebrow">BACKGROUND / R&amp;D WORKFLOW</span><strong id="studio-overview-title">{t("studio.overview.title")}</strong></span>
+          <span aria-hidden="true">{overviewOpen ? "−" : "+"}</span>
+        </button>
+        {overviewOpen && <div className="studio-overview-body">
+          <p>{t("studio.overview.intro")}</p>
+          <div className="studio-overview-grid">
+            <article><b>{t("studio.overview.designTitle")}</b><span>{t("studio.overview.design")}</span></article>
+            <article><b>{t("studio.overview.simTitle")}</b><span>{t("studio.overview.sim")}</span></article>
+            <article><b>{t("studio.overview.codeTitle")}</b><span>{t("studio.overview.code")}</span></article>
+            <article><b>{t("studio.overview.offlineTitle")}</b><span>{t("studio.overview.offline")}</span></article>
+          </div>
+          <p className="studio-caveat">{t("studio.overview.caveat")}</p>
+        </div>}
+      </section>
+
+      <section className="studio-bench" aria-label={t("studio.bench.title")}>
+        <div className="studio-bench-toolbar">
+          <div><span className="eyebrow">VIRTUAL ROBOTICS BENCH</span><h2>{t("studio.bench.title")}</h2></div>
+          <div className="studio-bench-status"><span className={simRunning ? "studio-led studio-led-on" : "studio-led"} />{simRunning ? t("studio.bench.simRunning") : t("studio.bench.simIdle")}<span className="studio-real-offline">{t("studio.bench.realOffline")}</span></div>
+        </div>
+        <div className="studio-bench-grid">
+          <aside className="studio-bench-console">
+            <div className="studio-console-section studio-explorer"><h3>{t("studio.bench.explorer")}</h3>
+              <div className="studio-tree-row studio-tree-root">▾ <span>▣</span> {t("studio.bench.workcell")}</div>
+              <div className="studio-tree-row studio-tree-child">▾ <span>◉</span> {t("studio.bench.robotArm")}</div>
+              <div className="studio-tree-row studio-tree-leaf">◇ {placements.length ? t("studio.sheet.count", { n: placements.length }) : t("studio.bench.referenceArm")}</div>
+              <div className="studio-tree-row studio-tree-child">▸ <span>▦</span> {t("studio.bench.boardNode")}</div>
+              <div className="studio-tree-row studio-tree-leaf">{selectedBoard ? partById.get(selectedBoard)?.name : t("studio.bench.noBoard")}</div>
+              <div className="studio-tree-row studio-tree-child">▸ <span>⌘</span> {t("studio.bench.programNode")}</div>
+              <div className="studio-tree-row studio-tree-leaf">{draft ? draft.fileName : t("studio.script.noScript")}</div>
+              {placements.length > 0 && <div className="studio-tree-parts">{placements.map((p) => <div className="studio-tree-row studio-tree-leaf" key={p.instanceId}>• {partById.get(p.componentId)?.name}</div>)}</div>}
+            </div>
+            <div className="studio-console-section"><h3>{t("studio.bench.services")}</h3>
+              {[
+                [t("studio.bench.serviceAssembly"), placements.length ? t("studio.bench.ready") : t("studio.bench.waiting")],
+                [t("studio.bench.serviceScript"), draft ? t("studio.bench.ready") : t("studio.bench.waiting")],
+                [t("studio.bench.serviceTelemetry"), simRunning ? t("studio.bench.synthetic") : t("studio.bench.inactive")],
+                [t("studio.bench.serviceHardware"), t("studio.bench.offline")],
+              ].map(([name, status]) => <div className="studio-service-row" key={name}><span>{name}</span><small>{status}</small></div>)}
+            </div>
+            <div className="studio-console-section"><h3>{t("studio.bench.sensors")}</h3>
+              <div className="studio-sensor-row"><span>{t("studio.bench.light")}</span><b>{simRunning ? "65.7 lx" : "—"}</b></div>
+              <div className="studio-sensor-row"><span>{t("studio.bench.range")}</span><b>{simRunning ? "255 cm" : "—"}</b></div>
+              <div className="studio-synthetic-label">{t("studio.bench.syntheticNote")}</div>
+            </div>
+            <div className="studio-console-section"><h3>{t("studio.bench.drive")}</h3>
+              <div className="studio-dpad" role="group" aria-label={t("studio.bench.drive")}>
+                <span />
+                <button type="button" disabled={!simRunning} aria-label={t("studio.bench.forward")} onClick={() => setSimMessage(t("studio.bench.inputPreview"))}>▲</button>
+                <span />
+                <button type="button" disabled={!simRunning} aria-label={t("studio.bench.left")} onClick={() => setSimMessage(t("studio.bench.inputPreview"))}>◀</button>
+                <button type="button" disabled={!simRunning} aria-label={t("studio.bench.stop")} onClick={() => setSimMessage(t("studio.bench.stopPreview"))}>■</button>
+                <button type="button" disabled={!simRunning} aria-label={t("studio.bench.right")} onClick={() => setSimMessage(t("studio.bench.inputPreview"))}>▶</button>
+                <span />
+                <button type="button" disabled={!simRunning} aria-label={t("studio.bench.backward")} onClick={() => setSimMessage(t("studio.bench.inputPreview"))}>▼</button>
+                <span />
+              </div>
+            </div>
+            <div className="studio-console-section"><h3>{t("studio.bench.claw")}</h3>
+              <label className="studio-claw-slider"><span>{t("studio.bench.clawOpen")}</span><input type="range" min="0" max="100" value={clawValue} onChange={(event) => setClawValue(Number(event.target.value))} disabled={!simRunning} /><span>{t("studio.bench.clawClose")}</span></label>
+            </div>
+            <div className="studio-console-buttons">
+              <button type="button" onClick={() => { setSimRunning((running) => !running); setSimMessage(""); }}>{simRunning ? t("studio.bench.stopSim") : t("studio.bench.runSim")}</button>
+              <button type="button" onClick={() => setSimMessage(t("studio.bench.configureNote"))}>{t("studio.bench.configure")}</button>
+              <button type="button" disabled>{t("studio.bench.connectReal")}</button>
+            </div>
+            {simMessage && <p className="studio-sim-message" role="status">{simMessage}</p>}
+          </aside>
+          <div className="studio-viewport-panel">
+            <div className="studio-viewport-header"><span>{t("studio.bench.viewport")}</span><span className="badge">{t("studio.result.3d")}</span></div>
+            {webglFailure ? <div className="studio-bench-empty"><p>{t("studio.result.fallback")}</p>{placements.length > 0 && <ul>{placements.map((placement) => <li key={placement.instanceId}>{partById.get(placement.componentId)?.name}</li>)}</ul>}</div> : <div className="studio-bench-render"><PhotoSimView boxes={schematic} showWorkcellArm={!placements.length} ariaLabel={placements.length ? t("studio.result.3d") : t("studio.bench.robotArm")} autoRotate onWebGLFailure={() => setWebglFailure(true)} /></div>}
+            <div className="studio-viewport-footer"><span>{placements.length ? t("studio.result.note") : t("studio.bench.referenceArm")}</span><span>{t("studio.sheet.count", { n: placements.length })}</span></div>
+            <div className="studio-output-panel"><h3>{t("studio.bench.output")}</h3>
+              <div className="studio-output-line"><span>INFO</span>{t("studio.bench.logReady")}</div>
+              <div className="studio-output-line"><span>SIM</span>{t("studio.bench.logModel")}</div>
+              <div className="studio-output-line"><span>HW</span>{t("studio.bench.logHardware")}</div>
+              {simMessage && <div className="studio-output-line studio-output-warning"><span>UI</span>{simMessage}</div>}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div className="studio-layout">
         <aside className="studio-menu" aria-label={t("studio.menu.title")}>
           <h2>{t("studio.menu.title")} <span className="muted">({allParts.length})</span></h2>
@@ -239,8 +327,6 @@ export default function AssemblyStudioPage() {
           </div>
           <div className="studio-result">
             <div className="studio-sheet-head"><h2>{t("studio.result.title")}</h2><span className="badge">{t("studio.preview.badge")}</span></div>
-            {schematic.length ? (webglFailure ? <div className="studio-fallback"><p>{t("studio.result.fallback")}</p><ul>{placements.map((placement) => <li key={placement.instanceId}>{partById.get(placement.componentId)?.name}</li>)}</ul></div> : <div className="studio-3d"><PhotoSimView boxes={schematic} ariaLabel={t("studio.result.3d")} autoRotate onWebGLFailure={() => setWebglFailure(true)} /></div>) : <div className="studio-fallback"><p>{t("studio.result.empty")}</p></div>}
-            <p className="studio-result-note">{t("studio.result.note")}</p>
             <div className="studio-stats">
               {(["motor", "sensor", "power"] as StudioSlot[]).map((slot) => <div className="studio-stat" key={slot}><strong>{statCount(slot)}</strong>{t(`studio.stats.${slot === "motor" ? "motors" : slot === "sensor" ? "sensors" : "power"}`)}</div>)}
               <div className="studio-stat"><strong>{assembly.nets.length}</strong>{t("studio.stats.nets")}</div>

@@ -97,6 +97,80 @@ function disposeBoxMesh(mesh: THREE.Mesh) {
   else m?.dispose();
 }
 
+/** Generic illustrative 6-axis arm; not a manufacturer model or kinematic simulation. */
+function createIllustrativeIndustrialArm(): THREE.Group {
+  const group = new THREE.Group();
+  const orange = new THREE.MeshStandardMaterial({ color: 0xf28c00, roughness: 0.34, metalness: 0.24 });
+  const orangeLight = new THREE.MeshStandardMaterial({ color: 0xffa31a, roughness: 0.3, metalness: 0.2 });
+  const graphite = new THREE.MeshStandardMaterial({ color: 0x253247, roughness: 0.46, metalness: 0.62 });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.3, metalness: 0.25 });
+  const addCylinder = (radiusTop: number, radiusBottom: number, height: number, y: number, material: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, 32), material);
+    mesh.position.y = y;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  const addJoint = (point: THREE.Vector3, radius: number, material = graphite) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 18), material);
+    mesh.position.copy(point);
+    mesh.castShadow = true;
+    group.add(mesh);
+  };
+  const addLink = (from: THREE.Vector3, to: THREE.Vector3, radius: number, material: THREE.Material) => {
+    const delta = new THREE.Vector3().subVectors(to, from);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.82, radius, delta.length(), 24), material);
+    mesh.position.copy(from).add(to).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+
+  addCylinder(0.69, 0.78, 0.2, -1.28, graphite);
+  addCylinder(0.58, 0.62, 0.18, -1.09, orange);
+  addCylinder(0.42, 0.52, 0.58, -0.73, orangeLight);
+  addCylinder(0.35, 0.4, 0.16, -0.41, graphite);
+  const shoulder = new THREE.Vector3(0, -0.25, 0);
+  const elbow = new THREE.Vector3(0.1, 0.67, 0.03);
+  const wristA = new THREE.Vector3(0.8, 1.14, 0.02);
+  const wristB = new THREE.Vector3(1.28, 0.91, 0.03);
+  const toolTip = new THREE.Vector3(1.62, 1.05, 0.03);
+  addLink(shoulder, elbow, 0.23, orange);
+  addLink(elbow, wristA, 0.17, orangeLight);
+  addLink(wristA, wristB, 0.13, orange);
+  addLink(wristB, toolTip, 0.085, graphite);
+  addJoint(shoulder, 0.32, graphite);
+  addJoint(elbow, 0.24, orange);
+  addJoint(wristA, 0.19, graphite);
+  addJoint(wristB, 0.14, orange);
+  addJoint(toolTip, 0.1, graphite);
+
+  // Generic gripper end-effector with blue tool center point; visual only.
+  const palm = new THREE.Mesh(new RoundedBoxGeometry(0.23, 0.16, 0.25, 3, 0.035), graphite);
+  palm.position.set(1.72, 1.06, 0.03);
+  palm.castShadow = true;
+  group.add(palm);
+  const fingerL = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.055, 0.055, 3, 0.018), orangeLight);
+  fingerL.position.set(1.86, 1.16, 0.12);
+  fingerL.rotation.z = -0.16;
+  fingerL.castShadow = true;
+  group.add(fingerL);
+  const fingerR = fingerL.clone();
+  fingerR.position.z = -0.06;
+  fingerR.rotation.z = 0.16;
+  group.add(fingerR);
+  const tcp = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 16), blue);
+  tcp.position.set(2.03, 1.04, 0.03);
+  tcp.rotation.z = -Math.PI / 2;
+  tcp.castShadow = true;
+  group.add(tcp);
+  group.scale.setScalar(0.95);
+  return group;
+}
+
 interface SceneCtx {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
@@ -107,7 +181,7 @@ interface SceneCtx {
 }
 
 /** Builds and starts the scene. On any failure returns null (whole scene disposed). */
-function buildScene(container: HTMLDivElement, autoRotate: boolean): (SceneCtx & { rebuildBoxes: (boxes: Box[]) => void }) | null {
+function buildScene(container: HTMLDivElement, autoRotate: boolean, showWorkcellArm = false): (SceneCtx & { rebuildBoxes: (boxes: Box[]) => void }) | null {
   let disposed = false;
   let renderer: THREE.WebGLRenderer | null = null;
   let scene: THREE.Scene | null = null;
@@ -127,8 +201,9 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): (SceneCtx &
       if (o instanceof THREE.Mesh) disposeBoxMesh(o);
     });
     scene?.traverse((o) => {
-      if (o instanceof THREE.Mesh && o.parent !== boxesGroup) {
-        // dispose non-box meshes (ground, shadow) — boxes already handled above
+      if (o.parent === boxesGroup) return;
+      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+        // dispose non-box meshes (ground, shadow, arm and viewport grid)
         o.geometry.dispose();
         const m = o.material as THREE.Material | THREE.Material[];
         if (Array.isArray(m)) m.forEach((x) => x.dispose());
@@ -218,6 +293,20 @@ function buildScene(container: HTMLDivElement, autoRotate: boolean): (SceneCtx &
   scene.add(contactShadow);
 
   scene.add(boxesGroup);
+  if (showWorkcellArm) {
+    // A generic visual anchor for the workcell-inspired bench. Not ABB CAD,
+    // not a calibrated robot model, and not driven by a kinematics solver.
+    scene.add(createIllustrativeIndustrialArm());
+    const grid = new THREE.GridHelper(18, 36, 0x426078, 0x233449);
+    grid.position.y = -1.405;
+    if (Array.isArray(grid.material)) {
+      grid.material.forEach((material) => { material.transparent = true; material.opacity = 0.54; });
+    } else {
+      grid.material.transparent = true;
+      grid.material.opacity = 0.54;
+    }
+    scene.add(grid);
+  }
 
   try {
     camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
@@ -279,11 +368,14 @@ export default function PhotoSimView({
   boxes = REFERENCE_ASSEMBLY_3D.boxes,
   ariaLabel,
   autoRotate = true,
+  showWorkcellArm = false,
   onWebGLFailure,
 }: {
   boxes?: Box[];
   ariaLabel?: string;
   autoRotate?: boolean;
+  /** Shows a generic illustrative industrial arm in the scene. */
+  showWorkcellArm?: boolean;
   onWebGLFailure?: () => void;
 }) {
   const { t } = useI18n();
@@ -297,7 +389,7 @@ export default function PhotoSimView({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const ctx = buildScene(container, autoRef.current);
+    const ctx = buildScene(container, autoRef.current, showWorkcellArm);
     if (!ctx) {
       setFailed(true);
       onWebGLFailure?.();
